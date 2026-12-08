@@ -1,0 +1,827 @@
+/* Rappel des règles, démonstrations, plateau annoté, tutoriel. */
+
+/* ---------------------------------------------------------------- Panneau des règles */
+
+.rules-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  width: min(30rem, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: -8px 0 30px rgb(0 0 0 / 25%);
+  animation: panel-in var(--dur-medium) ease-out;
+}
+
+/* Plein écran sur mobile */
+@media (max-width: 720px), (max-height: 500px) {
+  .rules-panel {
+    width: 100vw;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+
+.rules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem 0.2rem 1rem;
+}
+
+.rules-header h2 {
+  margin: 0;
+}
+
+.rules-close {
+  font-size: 1.7rem;
+  line-height: 1;
+  padding: 0.1rem 0.6rem;
+}
+
+.rules-nav {
+  flex: none;
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.35rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  scrollbar-width: thin;
+}
+
+.chip {
+  flex: none;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.chip.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.rules-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 1rem 3rem;
+  overscroll-behavior: contain;
+}
+
+.rules-section h3 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+.rule {
+  margin: 0 -0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  transition:
+    background 0.4s,
+    box-shadow 0.4s;
+}
+
+.rule h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.rule p {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.rule.is-highlighted {
+  background: color-mix(in srgb, var(--highlight) 28%, var(--color-surface));
+  box-shadow: inset 4px 0 0 var(--highlight);
+}
+
+.btn-small {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.82rem;
+}
+
+/* ---------------------------------------------------------------- Mini-démonstrations */
+
+.demo {
+  --card-w: 46px;
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * 0.08);
+  margin: 0.5rem 0 0.25rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 40%, var(--felt-from), var(--felt-to));
+  color: var(--felt-text);
+}
+
+.demo-table {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.demo-pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.demo-slot {
+  position: relative;
+  isolation: isolate;
+  width: var(--card-w);
+  height: var(--card-h);
+}
+
+.demo-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.demo-stack {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translate(2px, 2px);
+  border-radius: var(--card-radius);
+  background: #cfc9bc;
+}
+
+.demo-label {
+  font-size: 0.72rem;
+  color: var(--felt-muted);
+  white-space: nowrap;
+}
+
+.demo-pile.is-refused .demo-slot {
+  animation: shake 380ms ease-in-out;
+}
+
+.demo-pile.is-refused .card {
+  box-shadow: 0 0 0 2px #ff7b7b;
+}
+
+.demo-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.demo-note {
+  font-weight: 600;
+}
+
+.demo .btn-small {
+  flex: none;
+  background: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 28%);
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- Plateau annoté */
+
+.annot {
+  margin: 0.25rem 0 1rem;
+}
+
+.annot-board {
+  --card-w: 30px;
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 45%, var(--felt-from), var(--felt-to));
+  color: var(--felt-text);
+}
+
+.annot-center,
+.annot-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.annot-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.45rem 0.45rem;
+  border: 1.5px dashed transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.annot-zone:hover {
+  background: rgb(255 255 255 / 7%);
+}
+
+.annot-zone.is-active {
+  border-color: var(--highlight);
+  background: rgb(255 211 92 / 13%);
+}
+
+.annot-zone:focus-visible {
+  outline: 2px solid var(--highlight);
+}
+
+.annot-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.annot-cards {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.annot-fan {
+  display: flex;
+}
+
+.annot-fan .card + .card {
+  margin-left: calc(var(--card-w) * -0.62);
+}
+
+.annot-text {
+  min-height: 3.2em;
+  margin: 0.6rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* ---------------------------------------------------------------- Tutoriel et indices */
+
+/* Carte et destination conseillées : contour bleu pulsé */
+.pile.is-guide-from:not(.house) .card,
+.pile.house.is-guide-from .house-card:last-child .card,
+.pile.is-guide-to:not(.house) .card,
+.pile.house.is-guide-to .house-card:last-child .card,
+.pile.is-guide-from .empty-slot,
+.pile.is-guide-to .empty-slot {
+  animation: guide-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes guide-pulse {
+  0%,
+  100% {
+    box-shadow: var(--guide-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 3px var(--guide), 0 0 4px 1px rgb(90 169 255 / 30%);
+  }
+}
+
+/*
+ * Emplacement du coach : encart en haut à droite (grand écran), bande en bas (portrait),
+ * colonne à droite du plateau (téléphone en paysage) pour ne jamais masquer les cartes.
+ */
+.board-aside {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 800;
+  width: min(22rem, calc(100vw - 1rem));
+}
+
+@media (orientation: portrait) {
+  .board-aside {
+    top: auto;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    width: auto;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .board.has-aside {
+    grid-template-columns: auto minmax(0, 1fr) minmax(10rem, 13rem);
+    grid-template-areas:
+      'corner center aside'
+      'top center aside'
+      'bottom center aside';
+  }
+
+  .board-aside {
+    position: static;
+    grid-area: aside;
+    align-self: center;
+    width: auto;
+  }
+
+  .board-aside .coach {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .board-aside .coach-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.coach {
+  padding: 0.65rem 0.85rem;
+  border-left: 4px solid var(--guide);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  animation: toast-in var(--dur-medium) ease-out;
+}
+
+.coach.is-collapsed {
+  width: auto;
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.coach-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.coach-toggle {
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.coach-who {
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+  color: var(--back-1-to);
+}
+
+.coach-text {
+  margin: 0.35rem 0 0.6rem;
+  line-height: 1.45;
+}
+
+.coach-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tutorial-intro p {
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- Divers */
+
+.toast-action {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.end-summary {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.end-summary caption {
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.end-summary th,
+.end-summary td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.end-summary th[scope='row'] {
+  text-align: left;
+}
+
+.end-summary tr.is-winner {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- Réglages */
+
+.settings-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.88rem;
+}
+
+.settings-section {
+  padding: 0.9rem 0 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-section h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.settings-section h4 {
+  margin: 0.9rem 0 0.45rem;
+  font-size: 0.9rem;
+}
+
+.settings-input {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+
+.segmented button {
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.segmented button.is-active {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.45rem;
+}
+
+.felt-swatch {
+  display: flex;
+  align-items: flex-end;
+  height: 3.2rem;
+  padding: 0.3rem 0.45rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--felt-texture, none), radial-gradient(ellipse at 50% 45%, var(--felt-from), var(--felt-to));
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  cursor: pointer;
+}
+
+.felt-swatch.is-active,
+.back-choice.is-active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.backs {
+  --card-w: 40px;
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * 0.08);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.45rem;
+}
+
+.back-choice {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.back-choice span {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.four-colors-preview {
+  --card-w: 34px;
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * 0.08);
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.setting-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  cursor: pointer;
+}
+
+.setting-toggle > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.setting-toggle small {
+  font-size: 0.8rem;
+}
+
+/* Interrupteur visuel pour les cases à cocher role="switch" */
+.setting-toggle input {
+  flex: none;
+  appearance: none;
+  width: 2.4rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: var(--color-border);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+
+.setting-toggle input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.35rem - 4px);
+  height: calc(1.35rem - 4px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  transition: transform var(--dur-fast);
+}
+
+.setting-toggle input:checked {
+  background: var(--color-accent);
+}
+
+.setting-toggle input:checked::after {
+  transform: translateX(1.05rem);
+}
+
+.setting-toggle input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.setting-range {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0 0.4rem;
+}
+
+.setting-range input {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------- Réactions et score */
+
+.zone-info {
+  position: relative;
+}
+
+.reaction-picker {
+  position: relative;
+}
+
+.board .reaction-picker .btn-ghost {
+  color: var(--felt-text);
+  background: rgb(255 255 255 / 8%);
+}
+
+.reaction-palette {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 600;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0.3rem;
+  width: max-content;
+  max-width: min(20rem, 90vw);
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  animation: toast-in var(--dur-medium) ease-out;
+}
+
+.reaction-choice {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.reaction-choice.is-text {
+  grid-column: span 5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.reaction-choice:hover {
+  background: var(--color-border);
+}
+
+/* Bulle près du nom du joueur qui réagit */
+.reaction-bubble {
+  position: absolute;
+  bottom: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 550;
+  padding: 0.2rem 0.55rem;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  color: #1f2328;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  pointer-events: none;
+  animation: bubble 3s ease-out forwards;
+}
+
+.reaction-bubble.is-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+}
+
+.zone-top .reaction-bubble {
+  bottom: auto;
+  top: calc(100% + 0.3rem);
+  border-radius: 4px 14px 14px 14px;
+}
+
+@keyframes bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  18% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+  color: var(--felt-text);
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score-name {
+  max-width: 6.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.board-corner {
+  flex-wrap: wrap;
+  max-width: calc(100vw - 1rem);
+}
+/* ---------------------------------------------------------------- Application installable */
+
+.pwa-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 0.75rem;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-panel);
+  transform: translateX(-50%);
+  animation: toast-in var(--dur-medium) ease-out;
+}
+
+.pwa-dismiss {
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.ios-install {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ios-install-help {
+  max-width: 22rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}

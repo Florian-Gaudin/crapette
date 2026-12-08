@@ -1,0 +1,151 @@
+/*
+ * Jetons de design (design tokens). Toutes les couleurs et tailles passent par ces variables :
+ * un thème = un jeu de variables. Le thème sombre et les tapis seront finalisés à l'étape 7.
+ */
+:root {
+  color-scheme: light;
+
+  /* Typographie */
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Interface */
+  --color-bg: #f3f1ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f6f3;
+  --color-border: #dedad2;
+  --color-text: #1f2328;
+  --color-text-muted: #5d636b;
+  --color-accent: #2c64c9;
+  --color-accent-text: #ffffff;
+  --color-danger: #c8363c;
+  --color-warning: #b86e00;
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 8%);
+
+  /* Tapis de jeu (vert sapin par défaut) */
+  --felt-from: #21503f;
+  --felt-to: #173a2e;
+  --felt-text: #eef5f0;
+  --felt-muted: rgb(238 245 240 / 72%);
+  --felt-panel: rgb(0 0 0 / 18%);
+  --slot-border: rgb(255 255 255 / 34%);
+  --slot-icon: rgb(255 255 255 / 42%);
+
+  /* Cartes */
+  --card-face: #fbfaf7;
+  --card-edge: rgb(0 0 0 / 8%);
+  --card-shadow: 0 1px 1.5px rgb(0 0 0 / 22%), 0 2px 6px rgb(0 0 0 / 14%);
+  --card-shadow-lifted: 0 10px 22px rgb(0 0 0 / 32%), 0 3px 6px rgb(0 0 0 / 20%);
+  /* Rouge corail désaturé assombri pour un contraste AA (≈ 4,6:1 sur la face) */
+  --suit-red: #d2393f;
+  --suit-black: #1f2328;
+  --suit-S: var(--suit-black);
+  --suit-C: var(--suit-black);
+  --suit-H: var(--suit-red);
+  --suit-D: var(--suit-red);
+
+  /* Dos de carte : bleu (joueur 1) et terracotta (joueur 2) */
+  --back-0-from: #3a6cc0;
+  --back-0-to: #1f427f;
+  --back-0-line: rgb(255 255 255 / 15%);
+  --back-0-frame: rgb(255 255 255 / 40%);
+  --back-1-from: #cf7149;
+  --back-1-to: #9b4526;
+  --back-1-line: rgb(255 255 255 / 16%);
+  --back-1-frame: rgb(255 255 255 / 42%);
+
+  /* États */
+  --highlight: #ffd35c;
+  --highlight-glow: 0 0 0 2px var(--highlight), 0 0 14px 3px rgb(255 211 92 / 65%);
+  --active-glow: 0 0 0 2px rgb(255 211 92 / 85%);
+  /* Coup conseillé (tutoriel, indice) */
+  --guide: #5aa9ff;
+  --guide-glow: 0 0 0 3px var(--guide), 0 0 16px 4px rgb(90 169 255 / 65%);
+  --crapette-btn: #e0503c;
+
+  /* Animations */
+  --dur-fast: 120ms;
+  --dur-medium: 220ms;
+}
+
+/* Cartes « 4 couleurs » (option d'accessibilité) : ♠ noir, ♥ rouge, ♦ bleu, ♣ vert */
+:root[data-four-colors='true'] {
+  --suit-D: #1d62c9;
+  --suit-C: #1d7f45;
+}
+
+/* Thème sombre : interface sombre, cartes légèrement adoucies pour ne pas éblouir. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #16181c;
+  --color-surface: #202328;
+  --color-surface-2: #272a30;
+  --color-border: #363a42;
+  --color-text: #e8eaed;
+  --color-text-muted: #a3a9b2;
+  --color-accent: #6b9cf0;
+  --color-accent-text: #0e1626;
+  --color-danger: #ff7b7b;
+  --color-warning: #f0b34a;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 45%);
+  --card-face: #ece9e2;
+  --card-shadow: 0 1px 1.5px rgb(0 0 0 / 40%), 0 2px 6px rgb(0 0 0 / 30%);
+}
+
+/*
+ * Tapis : chacun est un simple jeu de variables. Le sélecteur [data-felt] (et non :root seul)
+ * permet aussi d'afficher les échantillons du panneau Réglages.
+ */
+[data-felt='sapin'] {
+  --felt-from: #21503f;
+  --felt-to: #173a2e;
+  --felt-texture: none;
+}
+
+[data-felt='ardoise'] {
+  --felt-from: #3d4753;
+  --felt-to: #262d36;
+  --felt-texture: none;
+}
+
+[data-felt='nuit'] {
+  --felt-from: #213a60;
+  --felt-to: #14223a;
+  --felt-texture: none;
+}
+
+[data-felt='bordeaux'] {
+  --felt-from: #5e2435;
+  --felt-to: #3c1521;
+  --felt-texture: none;
+}
+
+[data-felt='bois'] {
+  --felt-from: #9c6f45;
+  --felt-to: #6e4a2a;
+  /* Veinures stylisées, très discrètes */
+  --felt-texture: repeating-linear-gradient(92deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 17px),
+    repeating-linear-gradient(88deg, rgb(0 0 0 / 5%) 0 1px, transparent 1px 29px);
+}
+
+/* Animations réduites : réglage du système OU réglage du jeu. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-medium: 0ms;
+  }
+}
+
+:root[data-reduced-motion='true'] {
+  --dur-fast: 0ms;
+  --dur-medium: 0ms;
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}

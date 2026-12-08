@@ -1,0 +1,567 @@
+/*
+ * Plateau de jeu. La taille des cartes (--card-w) dépend de la hauteur ET de la largeur de l'écran :
+ * 6 rangées de cartes (adversaire, 4 rangées de maison, joueur) doivent tenir dans la hauteur.
+ */
+
+.board {
+  --card-w: clamp(28px, min(calc((100dvh - 1.5rem) / 9.7), 9.5vw), 116px);
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * 0.08);
+  --gap: calc(var(--card-w) * 0.14);
+
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--gap) * 1.4);
+  padding: 0.5rem 0.75rem;
+  background: var(--felt-texture, none), radial-gradient(ellipse at 50% 45%, var(--felt-from), var(--felt-to));
+  color: var(--felt-text);
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+@media (orientation: portrait) {
+  .board {
+    --card-w: clamp(28px, min(calc((100dvh - 9rem) / 10), 12vw), 96px);
+  }
+}
+
+.board.is-dragging {
+  cursor: grabbing;
+}
+
+.board .btn {
+  padding: 0.35rem 0.7rem;
+  font-size: clamp(0.72rem, calc(var(--card-w) * 0.2), 0.95rem);
+}
+
+.board-corner {
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  z-index: 20;
+}
+
+.board-corner .btn-ghost {
+  color: var(--felt-text);
+}
+
+.board-corner .btn-ghost:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.board-turn {
+  font-size: 0.8rem;
+  color: var(--felt-muted);
+}
+
+/* ---------------------------------------------------------------- Cartes */
+
+.card {
+  display: block;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition:
+    transform var(--dur-fast) ease-out,
+    box-shadow var(--dur-fast) ease-out,
+    opacity var(--dur-fast);
+}
+
+.card-bg {
+  fill: var(--card-face);
+  stroke: var(--card-edge);
+  stroke-width: 1;
+}
+
+.card-ink.suit-S {
+  fill: var(--suit-S);
+  color: var(--suit-S);
+}
+.card-ink.suit-H {
+  fill: var(--suit-H);
+  color: var(--suit-H);
+}
+.card-ink.suit-D {
+  fill: var(--suit-D);
+  color: var(--suit-D);
+}
+.card-ink.suit-C {
+  fill: var(--suit-C);
+  color: var(--suit-C);
+}
+
+.card-rank {
+  font-family: var(--font-sans);
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.card-monogram-shape {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.card-monogram-letter {
+  font-family: var(--font-sans);
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.card-back-frame.back-0 {
+  stroke: var(--back-0-frame);
+  stroke-width: 1.2;
+}
+
+.card-back-frame.back-1 {
+  stroke: var(--back-1-frame);
+  stroke-width: 1.2;
+}
+
+/* ---------------------------------------------------------------- Piles */
+
+.pile {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--card-radius);
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  flex: none;
+}
+
+.pile:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.pile-inner {
+  width: 100%;
+  height: 100%;
+}
+
+.pile-count {
+  position: absolute;
+  right: -0.4em;
+  bottom: -0.4em;
+  z-index: 50;
+  min-width: 1.7em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 68%);
+  color: #fff;
+  font-size: max(10px, calc(var(--card-w) * 0.17));
+  font-weight: 700;
+  line-height: 1.7em;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Pile épaisse : deux tranches suggérées par des ombres décalées */
+.pile.is-stacked .card {
+  box-shadow:
+    1.5px 1.5px 0 0 #dcd8cf,
+    3px 3px 0 0 #c3beb2,
+    var(--card-shadow);
+}
+
+.empty-slot {
+  width: var(--card-w);
+  height: var(--card-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  border: 1.5px dashed var(--slot-border);
+  border-radius: var(--card-radius);
+  color: var(--slot-icon);
+  font-weight: 700;
+  transition: box-shadow var(--dur-fast);
+}
+
+.empty-slot-icon {
+  font-size: calc(var(--card-w) * 0.38);
+  line-height: 1;
+}
+
+.empty-slot-caption {
+  font-size: max(9px, calc(var(--card-w) * 0.14));
+  font-weight: 600;
+}
+
+/* Colonnes de la maison : la pile occupe toute la largeur disponible */
+.pile.house {
+  width: 100%;
+  min-width: var(--card-w);
+}
+
+.house-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.house-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Conteneur animé (FLIP) d'une carte : ne porte aucune autre transformation. */
+.flip {
+  width: var(--card-w);
+  height: var(--card-h);
+  will-change: transform;
+}
+
+/* Sélection : la carte se soulève */
+.pile.is-selected:not(.house) .card,
+.pile.house.is-selected .house-card:last-child .card {
+  transform: translateY(-9%);
+  box-shadow: var(--card-shadow-lifted);
+}
+
+/* Destinations légales : contour lumineux */
+.pile.is-target:not(.house) .card,
+.pile.is-target .empty-slot,
+.pile.house.is-target .house-card:last-child .card {
+  box-shadow: var(--highlight-glow);
+}
+
+.pile.is-hover:not(.house) .card,
+.pile.is-hover .empty-slot,
+.pile.house.is-hover .house-card:last-child .card {
+  transform: scale(1.05);
+}
+
+/* Carte en cours de glisser : on laisse sa place visible */
+.pile.is-dragging:not(.house) .card,
+.pile.house.is-dragging .house-card:last-child .card {
+  opacity: 0.3;
+}
+
+/* Coup refusé : léger tremblement */
+.pile.is-shaking .pile-inner {
+  animation: shake 380ms ease-in-out;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7%);
+  }
+  40% {
+    transform: translateX(6%);
+  }
+  60% {
+    transform: translateX(-4%);
+  }
+  80% {
+    transform: translateX(2%);
+  }
+}
+
+@media (hover: hover) {
+  .pile.talon.is-drawable:hover .card {
+    transform: translateY(-4%);
+  }
+}
+
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.drag-ghost .card {
+  width: 100%;
+  height: auto;
+  box-shadow: var(--card-shadow-lifted);
+  transform: rotate(2.5deg);
+}
+
+/* ---------------------------------------------------------------- Zones des joueurs */
+
+.zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(var(--gap) * 1.5);
+}
+
+.zone-info {
+  width: clamp(7rem, calc(var(--card-w) * 2.4), 11rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+.zone-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 700;
+  font-size: clamp(0.8rem, calc(var(--card-w) * 0.2), 1.05rem);
+  min-width: 0;
+}
+
+.zone-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zone-counts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+  font-size: clamp(0.65rem, calc(var(--card-w) * 0.15), 0.82rem);
+  color: var(--felt-muted);
+}
+
+.turn-pill {
+  flex: none;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  background: var(--highlight);
+  color: #3a2a00;
+  font-size: 0.78em;
+}
+
+.zone-piles {
+  display: flex;
+  gap: var(--gap);
+  padding: calc(var(--gap) * 0.6);
+  border-radius: calc(var(--card-radius) * 1.8);
+  transition:
+    background var(--dur-medium),
+    box-shadow var(--dur-medium);
+}
+
+.zone.is-active .zone-piles {
+  background: rgb(255 255 255 / 7%);
+  box-shadow: inset 0 0 0 1.5px rgb(255 211 92 / 70%);
+}
+
+.zone-actions {
+  width: clamp(7rem, calc(var(--card-w) * 2.4), 11rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.btn-crapette {
+  background: var(--crapette-btn);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 800;
+}
+
+.btn-crapette:hover:not(:disabled) {
+  background: var(--crapette-btn);
+  filter: brightness(1.1);
+}
+
+/* ---------------------------------------------------------------- Maison et fondations */
+
+.center {
+  width: 100%;
+  max-width: calc(var(--card-w) * 15);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.center-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--card-w) var(--card-w) minmax(0, 1fr);
+  gap: var(--gap);
+  height: var(--card-h);
+}
+
+/*
+ * Écrans bas en paysage (téléphones) : les piles des joueurs passent à gauche, en 2 × 2
+ * (adversaire en haut, soi en bas). Il ne reste que 4 rangées de cartes en hauteur au lieu de 6,
+ * ce qui permet des cartes nettement plus grandes.
+ */
+@media (orientation: landscape) and (max-height: 600px) {
+  .board {
+    --card-w: clamp(28px, min(calc((100dvh - 3.5rem) / 6.5), 7.5vw), 116px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas:
+      'corner center'
+      'top center'
+      'bottom center';
+    column-gap: calc(var(--gap) * 2.5);
+    row-gap: var(--gap);
+    align-content: center;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .board-corner {
+    position: static;
+    grid-area: corner;
+  }
+
+  .zone {
+    display: grid;
+    grid-template-columns: auto minmax(5.5rem, 8rem);
+    grid-template-areas:
+      'piles info'
+      'piles actions';
+    grid-template-rows: auto 1fr;
+    column-gap: var(--gap);
+    row-gap: 0.4rem;
+    justify-content: start;
+  }
+
+  .zone-top {
+    grid-area: top;
+    align-self: start;
+  }
+
+  .zone-bottom {
+    grid-area: bottom;
+    align-self: end;
+  }
+
+  .zone-info {
+    grid-area: info;
+    width: auto;
+  }
+
+  .zone-actions {
+    grid-area: actions;
+    width: auto;
+    align-content: flex-start;
+  }
+
+  .zone-piles {
+    grid-area: piles;
+    display: grid;
+    grid-template-columns: repeat(2, var(--card-w));
+  }
+
+  .center {
+    grid-area: center;
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+}
+
+/* ---------------------------------------------------------------- Messages */
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  top: 0.5rem;
+  transform: translateX(-50%);
+  z-index: 500;
+  width: min(92vw, 30rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+  border-radius: 10px;
+  background: rgb(20 24 28 / 92%);
+  color: #fff;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+  animation: toast-in var(--dur-medium) ease-out;
+}
+
+.toast-error {
+  background: rgb(125 31 36 / 95%);
+}
+
+.toast-alert {
+  background: rgb(168 72 27 / 95%);
+}
+
+.toast-close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------------------------------------------------------------- Fin de partie */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 45%);
+  animation: toast-in var(--dur-medium) ease-out;
+}
+
+.overlay-card {
+  width: min(100%, 24rem);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
+  box-shadow: var(--shadow-panel);
+}
+
+.overlay-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.overlay-actions .btn {
+  min-width: 12rem;
+}

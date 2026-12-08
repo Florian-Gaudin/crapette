@@ -11,7 +11,19 @@ body,
   min-height: 100%;
 }
 
+/*
+ * Application de jeu : pas de zoom au pincement ni au double-tap, pas de rebond ni de
+ * « tirer pour rafraîchir ». Le défilement vertical/horizontal des pages reste possible.
+ */
+html {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
+  overscroll-behavior: none;
   font-family: var(--font-sans);
   color: var(--color-text);
   background: var(--color-bg);

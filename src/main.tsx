@@ -15,6 +15,10 @@ purgeExpired();
 installAudioUnlock();
 // Service worker (hors ligne, mises à jour) et invitation à l'installation.
 setupPwa();
+// Safari (iPhone, iPad) ignore « user-scalable=no » : on annule ses gestes de pincement.
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+}
 
 const root = document.getElementById('root');
 if (root) {

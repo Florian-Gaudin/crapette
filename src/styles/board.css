@@ -9,8 +9,9 @@
   --card-radius: calc(var(--card-w) * 0.08);
   --gap: calc(var(--card-w) * 0.14);
 
-  position: relative;
-  min-height: 100dvh;
+  /* Le plateau est fixé à l'écran : il ne défile pas et ne glisse pas sous le doigt. */
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -20,7 +21,12 @@
   color: var(--felt-text);
   user-select: none;
   -webkit-user-select: none;
+  /* Aucun geste du navigateur sur le plateau (défilement, pincement, double-tap) : seuls nos glisser-déposer. */
+  touch-action: none;
+  /* Pas de menu contextuel « Copier / Enregistrer l'image » au toucher long d'une carte. */
+  -webkit-touch-callout: none;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 @media (orientation: portrait) {

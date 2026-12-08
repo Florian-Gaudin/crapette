@@ -4,6 +4,7 @@ import { App } from './app/App';
 import { purgeExpired } from './storage/persist';
 import { installAudioUnlock } from './feedback/sounds';
 import { setupPwa } from './app/pwa';
+import { blockZoom } from './app/noZoom';
 import './styles/theme.css';
 import './styles/global.css';
 import './styles/board.css';
@@ -15,10 +16,8 @@ purgeExpired();
 installAudioUnlock();
 // Service worker (hors ligne, mises à jour) et invitation à l'installation.
 setupPwa();
-// Safari (iPhone, iPad) ignore « user-scalable=no » : on annule ses gestes de pincement.
-for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
-  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
-}
+// Pas de zoom au pincement, sur toutes les pages et tous les navigateurs.
+blockZoom();
 
 const root = document.getElementById('root');
 if (root) {

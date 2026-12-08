@@ -22,6 +22,16 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Pas de zoom au double-tap sur les éléments qu'on touche souvent (Safari compris). */
+button,
+a,
+input,
+select,
+label,
+summary {
+  touch-action: manipulation;
+}
+
 body {
   overscroll-behavior: none;
   font-family: var(--font-sans);

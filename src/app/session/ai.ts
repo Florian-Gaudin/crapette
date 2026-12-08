@@ -109,7 +109,7 @@ export function useAiGame(initial: GameState, level: AiLevel): LocalSession {
   }, [reaction, react]);
 
   return useMemo(
-    () => ({ ...session, score, reactions: { last: reaction, send: (id: ReactionId) => react(HUMAN, id) } }),
-    [session, score, reaction, react],
+    () => ({ ...session, score, gameId: `ai-${game.seed}`, reactions: { last: reaction, send: (id: ReactionId) => react(HUMAN, id) } }),
+    [session, score, game.seed, reaction, react],
   );
 }

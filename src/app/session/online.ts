@@ -73,9 +73,10 @@ export function useHostGame(initial: HostRecord, onCodeChanged: (code: string) =
       rematch: () => core.offerRematch('host'),
       rematchState: { mine: record.rematch.host, theirs: record.rematch.guest },
       score: record.score,
+      gameId: `online-${record.code}-${record.round}`,
       reactions: { last: snapshot.reaction, send: (id) => core.react(id) },
     };
-  }, [core, game, record.rematch, record.score, snapshot.events, snapshot.rejection, snapshot.reaction]);
+  }, [core, game, record.code, record.round, record.rematch, record.score, snapshot.events, snapshot.rejection, snapshot.reaction]);
 
   return { snapshot, status, session, start: () => core.startGame() };
 }
@@ -118,9 +119,10 @@ export function useGuestGame(code: string, name: string): GuestGame {
       rematch: () => core.offerRematch(),
       rematchState: { mine: snapshot.rematch.guest, theirs: snapshot.rematch.host },
       score: snapshot.score,
+      gameId: `online-${code}-${snapshot.round}`,
       reactions: { last: snapshot.reaction, send: (id) => core.react(id) },
     };
-  }, [core, view, snapshot.connected, snapshot.rejection, snapshot.events, snapshot.rematch, snapshot.score, snapshot.reaction]);
+  }, [core, code, view, snapshot.connected, snapshot.round, snapshot.rejection, snapshot.events, snapshot.rematch, snapshot.score, snapshot.reaction]);
 
   return { snapshot, status, session };
 }

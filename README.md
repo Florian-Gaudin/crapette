@@ -18,6 +18,7 @@ La **Crapette** (aussi appelée *Russian Bank*), jeu de cartes à deux joueurs, 
 - **Règles configurables** : préréglages Débutant, Classique, Strict, et toutes les variantes (mode assisté ou « Crapette ! », priorités, pénalités, annulation, indices…). Voir [RULES.md](RULES.md).
 - **Aides** : annulation (bouton ou `Ctrl/Cmd+Z`), indice, lien « Pourquoi ? » sur chaque coup refusé, tutoriel, rappel des règles avec mini-démonstrations animées.
 - **Social** : réactions rapides (emojis et messages tout faits, pas de chat libre), revanche en un clic, score de la soirée.
+- **Historique des parties** : les 200 dernières parties terminées sur l'appareil, avec statistiques (victoires, défaites, série en cours, durée moyenne) et filtre par mode.
 - **Confort** : glisser-déposer et clic-clic (souris et tactile), animations légères, sons et vibrations, notification « C'est ton tour » quand l'onglet est en arrière-plan, thèmes clair/sombre/automatique, 5 tapis, 4 dos de carte, cartes 4 couleurs, animations réduites.
 
 ## Lancer en local

@@ -26,6 +26,8 @@ export interface GameSession {
   readonly addressAsYou?: PlayerId;
   /** En ligne : qui a déjà accepté la revanche. Absent en local (la nouvelle donne est immédiate). */
   readonly rematchState?: { readonly mine: boolean; readonly theirs: boolean };
+  /** Identifiant de la donne en cours : si présent, la partie est enregistrée dans l'historique. */
+  readonly gameId?: string;
   /** Score de la soirée (victoires du joueur 0, du joueur 1). */
   readonly score?: readonly [number, number];
   /** Réactions rapides (en ligne et contre l'IA). */

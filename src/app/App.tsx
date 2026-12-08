@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { AiGame } from '../ui/AiGame';
 import { CardDefs } from '../ui/Card';
+import { History } from '../ui/History';
 import { Home } from '../ui/Home';
 import { LocalGame } from '../ui/LocalGame';
 import { CreateOnline } from '../ui/online/CreateOnline';
@@ -35,6 +36,7 @@ export function App() {
         {route.name === 'local' && <LocalGame />}
         {route.name === 'tutorial' && <Tutorial />}
         {route.name === 'ai' && <AiGame />}
+        {route.name === 'history' && <History />}
         {route.name === 'create' && <CreateOnline />}
         {route.name === 'join' && <JoinOnline />}
         {route.name === 'online' && (

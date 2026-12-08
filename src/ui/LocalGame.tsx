@@ -59,7 +59,7 @@ function LocalSetup({ onStart }: { onStart: (game: GameState) => void }) {
 function LocalBoard({ initial }: { initial: GameState }) {
   const local = useLocalSession(initial);
   const score = useSessionScore(scoreKey('local', [local.game.players[0].name, local.game.players[1].name]), local.game);
-  return <Board session={{ ...local, score }} onExit={() => navigate('/')} />;
+  return <Board session={{ ...local, score, gameId: `local-${local.game.seed}` }} onExit={() => navigate('/')} />;
 }
 
 /** Route #/local : reprend la partie sauvegardée, sinon propose d'en créer une. */

@@ -9,6 +9,7 @@ export type Route =
   | { readonly name: 'local' }
   | { readonly name: 'tutorial' }
   | { readonly name: 'ai' }
+  | { readonly name: 'history' }
   | { readonly name: 'create' }
   | { readonly name: 'join' }
   | { readonly name: 'online'; readonly code: string }
@@ -20,6 +21,7 @@ export function parseHash(hash: string): Route {
   if (path === '/local') return { name: 'local' };
   if (path === '/tutoriel') return { name: 'tutorial' };
   if (path === '/ia') return { name: 'ai' };
+  if (path === '/historique') return { name: 'history' };
   if (path === '/creer') return { name: 'create' };
   if (path === '/rejoindre') return { name: 'join' };
   const online = /^\/partie\/([A-Za-z0-9]{6})$/.exec(path);

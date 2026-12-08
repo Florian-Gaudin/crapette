@@ -14,6 +14,7 @@ import { PlayerZone } from './PlayerZone';
 import { useRulesUi } from './rules/RulesContext';
 import { useSettings } from '../app/settings';
 import { useGameFeedback } from '../feedback/useGameFeedback';
+import { useGameHistory } from '../app/useGameHistory';
 import { ReactionPicker } from './Reactions';
 import { ToastStack, useToasts } from './Toasts';
 
@@ -49,6 +50,7 @@ export function Board({ session, onExit, status, guide = null, hideEndOverlay = 
   const rulesUi = useRulesUi();
   const settingsUi = useSettings();
   useGameFeedback(session);
+  useGameHistory(session);
   const root = useRef<HTMLDivElement>(null);
   useFlip(root, view.seq, interaction.dropOrigins);
 

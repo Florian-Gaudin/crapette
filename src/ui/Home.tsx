@@ -50,6 +50,9 @@ export function Home() {
           <button type="button" className="btn" onClick={settings.open} aria-label="Réglages">
             ⚙️ Réglages
           </button>
+          <button type="button" className="btn" onClick={() => navigate('/historique')}>
+            📊 Historique
+          </button>
           <InstallButton />
         </div>
       </header>

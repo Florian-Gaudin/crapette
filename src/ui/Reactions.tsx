@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './Icon';
 import { REACTION_BUBBLE_MS, REACTION_COOLDOWN_MS, REACTIONS, reactionLabel, type ReactionEvent, type ReactionId } from '../social/reactions';
 
 /** Bouton « Réagir » et sa palette (emojis + messages tout faits). Anti-spam : une réaction toutes les 2 s. */
@@ -29,13 +30,14 @@ export function ReactionPicker({ onSend }: { onSend: (id: ReactionId) => void })
     <div className="reaction-picker" ref={root}>
       <button
         type="button"
-        className="btn btn-ghost"
+        className="hud-btn hud-icon"
         onClick={() => setOpen((o) => !o)}
         disabled={cooling}
         aria-expanded={open}
+        aria-label="Réagir"
         title={cooling ? 'Patiente un instant…' : 'Envoyer une réaction'}
       >
-        😊 Réagir
+        <Icon name="smile" />
       </button>
       {open && (
         <div className="reaction-palette" role="menu" aria-label="Réactions">

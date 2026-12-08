@@ -1,135 +1,381 @@
 /*
- * Jetons de design (design tokens). Toutes les couleurs et tailles passent par ces variables :
- * un thème = un jeu de variables. Le thème sombre et les tapis seront finalisés à l'étape 7.
+ * Jetons de design (design tokens). Trois styles visuels (data-style sur <html>) :
+ *   minuit  — sombre et épuré, accent pervenche ;
+ *   salon   — feutre vert et laiton, typographie à empattements ;
+ *   atelier — clair et chaleureux, formes arrondies, accent sarcelle.
+ * Chaque style définit : polices, cartes, dos, tapis, plaques des joueurs (HUD), boutons.
+ * Le thème clair/sombre (data-theme) règle les pages et panneaux autour du plateau.
+ * Le tapis peut être imposé par data-felt (sinon : celui du style).
  */
+
 :root {
   color-scheme: light;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-card: var(--font-sans);
+  --card-rank-weight: 700;
 
-  /* Typographie */
-  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --radius: 14px;
+  --radius-small: 10px;
+  --dur-fast: 120ms;
+  --dur-medium: 220ms;
 
-  /* Interface */
-  --color-bg: #f3f1ec;
-  --color-surface: #ffffff;
-  --color-surface-2: #f7f6f3;
-  --color-border: #dedad2;
-  --color-text: #1f2328;
-  --color-text-muted: #5d636b;
-  --color-accent: #2c64c9;
-  --color-accent-text: #ffffff;
-  --color-danger: #c8363c;
-  --color-warning: #b86e00;
-  --radius: 12px;
-  --radius-small: 8px;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 8%);
+  /* États communs */
+  --highlight: #ffd35c;
+  --highlight-glow: 0 0 0 2px var(--highlight), 0 0 14px 3px rgb(255 211 92 / 65%);
+  --guide: #5aa9ff;
+  --guide-glow: 0 0 0 3px var(--guide), 0 0 16px 4px rgb(90 169 255 / 65%);
 
-  /* Tapis de jeu (vert sapin par défaut) */
-  --felt-from: #21503f;
-  --felt-to: #173a2e;
-  --felt-text: #eef5f0;
-  --felt-muted: rgb(238 245 240 / 72%);
-  --felt-panel: rgb(0 0 0 / 18%);
-  --slot-border: rgb(255 255 255 / 34%);
-  --slot-icon: rgb(255 255 255 / 42%);
-
-  /* Cartes */
-  --card-face: #fbfaf7;
-  --card-edge: rgb(0 0 0 / 8%);
-  --card-shadow: 0 1px 1.5px rgb(0 0 0 / 22%), 0 2px 6px rgb(0 0 0 / 14%);
-  --card-shadow-lifted: 0 10px 22px rgb(0 0 0 / 32%), 0 3px 6px rgb(0 0 0 / 20%);
-  /* Rouge corail désaturé assombri pour un contraste AA (≈ 4,6:1 sur la face) */
-  --suit-red: #d2393f;
-  --suit-black: #1f2328;
+  /* Couleurs des enseignes (accessibilité « 4 couleurs » plus bas) */
   --suit-S: var(--suit-black);
   --suit-C: var(--suit-black);
   --suit-H: var(--suit-red);
   --suit-D: var(--suit-red);
-
-  /* Dos de carte : bleu (joueur 1) et terracotta (joueur 2) */
-  --back-0-from: #3a6cc0;
-  --back-0-to: #1f427f;
-  --back-0-line: rgb(255 255 255 / 15%);
-  --back-0-frame: rgb(255 255 255 / 40%);
-  --back-1-from: #cf7149;
-  --back-1-to: #9b4526;
-  --back-1-line: rgb(255 255 255 / 16%);
-  --back-1-frame: rgb(255 255 255 / 42%);
-
-  /* États */
-  --highlight: #ffd35c;
-  --highlight-glow: 0 0 0 2px var(--highlight), 0 0 14px 3px rgb(255 211 92 / 65%);
-  --active-glow: 0 0 0 2px rgb(255 211 92 / 85%);
-  /* Coup conseillé (tutoriel, indice) */
-  --guide: #5aa9ff;
-  --guide-glow: 0 0 0 3px var(--guide), 0 0 16px 4px rgb(90 169 255 / 65%);
-  --crapette-btn: #e0503c;
-
-  /* Animations */
-  --dur-fast: 120ms;
-  --dur-medium: 220ms;
 }
 
-/* Cartes « 4 couleurs » (option d'accessibilité) : ♠ noir, ♥ rouge, ♦ bleu, ♣ vert */
+/* ======================================================================= Minuit (par défaut) */
+
+:root,
+[data-style='minuit'],
+[data-look='minuit'] {
+  --font-display: 'Space Grotesk', var(--font-sans);
+  --font-card: 'Space Grotesk', var(--font-sans);
+  --card-rank-weight: 700;
+  --card-round: 0.11;
+  --card-face: #ffffff;
+  --card-edge: rgb(0 0 0 / 0%);
+  --card-shadow: 0 1px 1px rgb(0 0 0 / 40%), 0 6px 14px rgb(0 0 0 / 32%);
+  --card-shadow-lifted: 0 0 0 2px #8ea8ff, 0 16px 28px rgb(0 0 0 / 55%);
+  --suit-red: #e5484d;
+  --suit-black: #111827;
+  --figure-tile-red: #fde8e6;
+  --figure-tile-black: #eceff3;
+}
+
+:root,
+[data-style='minuit'] {
+  --felt-from: #1c2740;
+  --felt-to: #080b14;
+  --felt-mid: #0e1424;
+  --felt-texture: none;
+  --felt-text: #e6eaf2;
+  --felt-muted: rgb(230 234 242 / 68%);
+  --slot-border: rgb(255 255 255 / 16%);
+  --slot-icon: rgb(169 188 255 / 60%);
+
+  --accent: #7c9cff;
+  --accent-strong: #a9bcff;
+  --accent-text: #0b1020;
+  --hud-bg: rgb(255 255 255 / 5%);
+  --hud-border: rgb(255 255 255 / 9%);
+  --hud-active-border: rgb(124 156 255 / 55%);
+  --hud-active-glow: 0 0 0 4px rgb(124 156 255 / 14%), 0 -10px 40px rgb(0 0 0 / 35%);
+  --dock-bg: rgb(255 255 255 / 6%);
+  --btn-bg: rgb(255 255 255 / 6%);
+  --btn-border: rgb(255 255 255 / 11%);
+  --btn-text: #e6eaf2;
+  --primary-bg: #7c9cff;
+  --primary-text: #0b1020;
+  --danger-bg: rgb(255 90 95 / 14%);
+  --danger-border: rgb(255 90 95 / 60%);
+  --danger-text: #ff9a9d;
+  --tray-bg: rgb(124 156 255 / 6%);
+  --tray-border: rgb(124 156 255 / 20%);
+  --lane-bg: transparent;
+  --lane-line: rgb(255 255 255 / 9%);
+  --badge-bg: rgb(0 0 0 / 55%);
+  --badge-text: #ffffff;
+  --badge-border: rgb(255 255 255 / 14%);
+  --label-text: rgb(230 234 242 / 68%);
+  --turn-chip-bg: rgb(124 156 255 / 16%);
+  --turn-chip-text: #a9bcff;
+  --score-me: #a9bcff;
+  --score-opp: #ffa48a;
+  --avatar-radius: 30%;
+
+  --back-0-from: #7c9cff;
+  --back-0-to: #3d55c9;
+  --back-1-from: #ff8a65;
+  --back-1-to: #d9483b;
+  --back-0-line: rgb(255 255 255 / 30%);
+  --back-1-line: rgb(255 255 255 / 30%);
+  --back-0-frame: rgb(255 255 255 / 30%);
+  --back-1-frame: rgb(255 255 255 / 30%);
+  --back-border: #ffffff;
+}
+
+/* ======================================================================= Salon */
+
+[data-style='salon'],
+[data-look='salon'] {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-card: 'Fraunces', Georgia, serif;
+  --card-rank-weight: 600;
+  --card-round: 0.09;
+  --card-face: #fcf8ef;
+  --card-edge: rgb(60 40 10 / 14%);
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 25%);
+  --card-shadow-lifted: 0 0 0 2px #e2c27a, 0 14px 24px rgb(0 0 0 / 50%);
+  --suit-red: #c4363c;
+  --suit-black: #1e2226;
+  --figure-tile-red: #f6e3d8;
+  --figure-tile-black: #ebe6da;
+}
+
+[data-style='salon'] {
+  --felt-from: #2f6c52;
+  --felt-to: #0e271e;
+  --felt-mid: #1c4636;
+  --felt-texture: none;
+  --felt-text: #f3ead3;
+  --felt-muted: rgb(243 234 211 / 78%);
+  --slot-border: rgb(233 217 180 / 30%);
+  --slot-icon: rgb(226 194 122 / 60%);
+
+  --accent: #e2c27a;
+  --accent-strong: #ecd08f;
+  --accent-text: #2a2113;
+  --hud-bg: rgb(6 16 11 / 45%);
+  --hud-border: rgb(226 194 122 / 20%);
+  --hud-active-border: #e2c27a;
+  --hud-active-glow: 0 0 0 5px rgb(226 194 122 / 14%), 0 10px 26px rgb(0 0 0 / 30%);
+  --dock-bg: transparent;
+  --btn-bg: rgb(6 16 11 / 45%);
+  --btn-border: rgb(226 194 122 / 35%);
+  --btn-text: #f3ead3;
+  --primary-bg: linear-gradient(180deg, #ecd08f, #c9a15b);
+  --primary-text: #2a2113;
+  --danger-bg: linear-gradient(180deg, #e5625a, #b7302b);
+  --danger-border: transparent;
+  --danger-text: #ffffff;
+  --tray-bg: rgb(6 16 11 / 38%);
+  --tray-border: rgb(226 194 122 / 22%);
+  --lane-bg: rgb(0 0 0 / 18%);
+  --lane-line: transparent;
+  --badge-bg: #0e271e;
+  --badge-text: #e9d9b4;
+  --badge-border: rgb(226 194 122 / 50%);
+  --label-text: rgb(243 234 211 / 78%);
+  --turn-chip-bg: #e2c27a;
+  --turn-chip-text: #2a2113;
+  --score-me: #e2c27a;
+  --score-opp: #e2c27a;
+  --avatar-radius: 50%;
+
+  --back-0-from: #2b4c78;
+  --back-0-to: #1a3352;
+  --back-1-from: #93372f;
+  --back-1-to: #66221d;
+  --back-0-line: rgb(226 194 122 / 30%);
+  --back-1-line: rgb(226 194 122 / 30%);
+  --back-0-frame: rgb(226 194 122 / 65%);
+  --back-1-frame: rgb(226 194 122 / 65%);
+  --back-border: #e2c27a;
+}
+
+/* ======================================================================= Atelier */
+
+[data-style='atelier'],
+[data-look='atelier'] {
+  --font-display: 'Outfit', var(--font-sans);
+  --font-card: 'Outfit', var(--font-sans);
+  --card-rank-weight: 800;
+  --card-round: 0.14;
+  --card-face: #ffffff;
+  --card-edge: #e6e2d8;
+  --card-shadow: 0 1px 2px rgb(31 35 40 / 12%), 0 4px 12px rgb(31 35 40 / 10%);
+  --card-shadow-lifted: 0 0 0 3px #0f766e, 0 16px 26px rgb(31 35 40 / 25%);
+  --suit-red: #d9363e;
+  --suit-black: #1f2328;
+  --figure-tile-red: #fde8e6;
+  --figure-tile-black: #eaedef;
+}
+
+[data-style='atelier'] {
+  --font-ui: 'Outfit', var(--font-sans);
+  --felt-from: #f7f6f0;
+  --felt-to: #e3e0d5;
+  --felt-mid: #eceae1;
+  --felt-texture: none;
+  --felt-text: #1f2328;
+  --felt-muted: #555b62;
+  --slot-border: #cfcabc;
+  --slot-icon: #4fa89a;
+
+  --accent: #0f766e;
+  --accent-strong: #14b8a6;
+  --accent-text: #ffffff;
+  --hud-bg: rgb(255 255 255 / 60%);
+  --hud-border: transparent;
+  --hud-active-border: #14b8a6;
+  --hud-active-glow: 0 0 0 3px #14b8a6, 0 10px 24px rgb(15 118 110 / 18%);
+  --dock-bg: transparent;
+  --btn-bg: #ffffff;
+  --btn-border: transparent;
+  --btn-text: #1f2328;
+  --primary-bg: #0f766e;
+  --primary-text: #ffffff;
+  --danger-bg: #f2643d;
+  --danger-border: transparent;
+  --danger-text: #ffffff;
+  --tray-bg: #ddefea;
+  --tray-border: #bfe3db;
+  --lane-bg: rgb(255 255 255 / 55%);
+  --lane-line: transparent;
+  --badge-bg: #1f2328;
+  --badge-text: #ffffff;
+  --badge-border: #f3f1ea;
+  --label-text: #3f454c;
+  --turn-chip-bg: #ccf0ea;
+  --turn-chip-text: #0b5d56;
+  --score-me: #0f766e;
+  --score-opp: #b2412a;
+  --avatar-radius: 50%;
+
+  --back-0-from: #2bb3a3;
+  --back-0-to: #0f766e;
+  --back-1-from: #ff8a5b;
+  --back-1-to: #e5533d;
+  --back-0-line: rgb(255 255 255 / 30%);
+  --back-1-line: rgb(255 255 255 / 30%);
+  --back-0-frame: rgb(255 255 255 / 40%);
+  --back-1-frame: rgb(255 255 255 / 40%);
+  --back-border: #ffffff;
+}
+
+/* ======================================================================= Pages : clair / sombre, par style */
+
+:root {
+  --color-bg: #f2f3f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f5f6fa;
+  --color-border: #dfe2ea;
+  --color-text: #151a26;
+  --color-text-muted: #545c6b;
+  --color-accent: #4f6ef0;
+  --color-accent-text: #ffffff;
+  --color-danger: #c8363c;
+  --color-warning: #b86e00;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 6%), 0 10px 30px rgb(15 20 40 / 10%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b0f1a;
+  --color-surface: #141a2a;
+  --color-surface-2: #1b2236;
+  --color-border: #283049;
+  --color-text: #e6eaf2;
+  --color-text-muted: #a3abbd;
+  --color-accent: #7c9cff;
+  --color-accent-text: #0b1020;
+  --color-danger: #ff7b7b;
+  --color-warning: #f0b34a;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+:root[data-style='salon'] {
+  --color-bg: #f4efe4;
+  --color-surface: #fffcf5;
+  --color-surface-2: #f6f0e2;
+  --color-border: #e3d8c1;
+  --color-text: #1f241f;
+  --color-text-muted: #5c5a4f;
+  --color-accent: #1c4636;
+  --color-accent-text: #f6e9cf;
+}
+
+:root[data-style='salon'][data-theme='dark'] {
+  --color-bg: #0c1f18;
+  --color-surface: #142a21;
+  --color-surface-2: #1b352a;
+  --color-border: #2c4a3c;
+  --color-text: #f3ead3;
+  --color-text-muted: #c4b99e;
+  --color-accent: #e2c27a;
+  --color-accent-text: #2a2113;
+}
+
+:root[data-style='atelier'] {
+  --color-bg: #eceae1;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f4ee;
+  --color-border: #e1ddd2;
+  --color-text: #1f2328;
+  --color-text-muted: #555b62;
+  --color-accent: #0f766e;
+  --color-accent-text: #ffffff;
+  --radius: 18px;
+  --radius-small: 14px;
+}
+
+:root[data-style='atelier'][data-theme='dark'] {
+  --color-bg: #151917;
+  --color-surface: #1e2421;
+  --color-surface-2: #26302c;
+  --color-border: #34403b;
+  --color-text: #eef1ee;
+  --color-text-muted: #aab4ae;
+  --color-accent: #2bb3a3;
+  --color-accent-text: #0b1d1a;
+}
+
+/* ======================================================================= Tapis imposés (réglages) */
+
+[data-felt='sapin'],
+[data-felt='ardoise'],
+[data-felt='nuit'],
+[data-felt='bordeaux'],
+[data-felt='bois'] {
+  --felt-text: #f1f4f2;
+  --felt-muted: rgb(241 244 242 / 78%);
+  --label-text: rgb(241 244 242 / 78%);
+  --slot-border: rgb(255 255 255 / 30%);
+  --slot-icon: rgb(255 255 255 / 50%);
+  --felt-texture: none;
+}
+
+[data-felt='sapin'] {
+  --felt-from: #2f6c52;
+  --felt-mid: #1c4636;
+  --felt-to: #0e271e;
+}
+
+[data-felt='ardoise'] {
+  --felt-from: #4a5563;
+  --felt-mid: #333c48;
+  --felt-to: #20262e;
+}
+
+[data-felt='nuit'] {
+  --felt-from: #24406a;
+  --felt-mid: #182c4a;
+  --felt-to: #0e1a2e;
+}
+
+[data-felt='bordeaux'] {
+  --felt-from: #6a2a3b;
+  --felt-mid: #4b1b29;
+  --felt-to: #2e0f18;
+}
+
+[data-felt='bois'] {
+  --felt-from: #a87a4d;
+  --felt-mid: #8a6038;
+  --felt-to: #5c3d21;
+  --felt-texture: repeating-linear-gradient(92deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 17px),
+    repeating-linear-gradient(88deg, rgb(0 0 0 / 5%) 0 1px, transparent 1px 29px);
+}
+
+/* ======================================================================= Accessibilité */
+
+/* Cartes « 4 couleurs » : ♠ noir, ♥ rouge, ♦ bleu, ♣ vert */
 :root[data-four-colors='true'] {
   --suit-D: #1d62c9;
   --suit-C: #1d7f45;
 }
 
-/* Thème sombre : interface sombre, cartes légèrement adoucies pour ne pas éblouir. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-bg: #16181c;
-  --color-surface: #202328;
-  --color-surface-2: #272a30;
-  --color-border: #363a42;
-  --color-text: #e8eaed;
-  --color-text-muted: #a3a9b2;
-  --color-accent: #6b9cf0;
-  --color-accent-text: #0e1626;
-  --color-danger: #ff7b7b;
-  --color-warning: #f0b34a;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 45%);
-  --card-face: #ece9e2;
-  --card-shadow: 0 1px 1.5px rgb(0 0 0 / 40%), 0 2px 6px rgb(0 0 0 / 30%);
-}
-
-/*
- * Tapis : chacun est un simple jeu de variables. Le sélecteur [data-felt] (et non :root seul)
- * permet aussi d'afficher les échantillons du panneau Réglages.
- */
-[data-felt='sapin'] {
-  --felt-from: #21503f;
-  --felt-to: #173a2e;
-  --felt-texture: none;
-}
-
-[data-felt='ardoise'] {
-  --felt-from: #3d4753;
-  --felt-to: #262d36;
-  --felt-texture: none;
-}
-
-[data-felt='nuit'] {
-  --felt-from: #213a60;
-  --felt-to: #14223a;
-  --felt-texture: none;
-}
-
-[data-felt='bordeaux'] {
-  --felt-from: #5e2435;
-  --felt-to: #3c1521;
-  --felt-texture: none;
-}
-
-[data-felt='bois'] {
-  --felt-from: #9c6f45;
-  --felt-to: #6e4a2a;
-  /* Veinures stylisées, très discrètes */
-  --felt-texture: repeating-linear-gradient(92deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 17px),
-    repeating-linear-gradient(88deg, rgb(0 0 0 / 5%) 0 1px, transparent 1px 29px);
-}
-
-/* Animations réduites : réglage du système OU réglage du jeu. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-fast: 0ms;

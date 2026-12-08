@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { parseCard } from '../engine';
 import { navigate } from '../app/router';
+import { useSettings } from '../app/settings';
 import { clearAiGame, loadAiGame } from '../storage/ai';
 import { clearLocalGame, loadLocalGame } from '../storage/games';
 import { listHostRecords } from '../storage/online';
 import { load } from '../storage/persist';
-import { useRulesUi } from './rules/RulesContext';
-import { useSettings } from '../app/settings';
+import { Card } from './Card';
+import { Icon, type IconName } from './Icon';
 import { InstallButton } from './PwaUi';
+import { useRulesUi } from './rules/RulesContext';
 
 /** Suit l'état de la connexion réseau. */
 function useOnline(): boolean {
@@ -23,6 +26,37 @@ function useOnline(): boolean {
   return online;
 }
 
+/** Un mode de jeu : icône, titre, description et boutons. */
+function ModeTile({ icon, title, text, children, accent }: { icon: IconName; title: string; text: string; children: ReactNode; accent?: boolean }) {
+  return (
+    <article className={`mode-tile${accent ? ' is-accent' : ''}`}>
+      <span className="mode-icon">
+        <Icon name={icon} size={22} />
+      </span>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div className="mode-actions">{children}</div>
+    </article>
+  );
+}
+
+/** Une partie à reprendre. */
+function ResumeRow({ title, detail, onClick }: { title: string; detail: string; onClick: () => void }) {
+  return (
+    <button type="button" className="resume-row" onClick={onClick}>
+      <span className="resume-text">
+        <strong>{title}</strong>
+        <small>{detail}</small>
+      </span>
+      <span className="resume-go" aria-hidden="true">
+        Reprendre →
+      </span>
+    </button>
+  );
+}
+
+const FAN = ['AS', 'KH', 'QD'].map((s) => parseCard(s));
+
 export function Home() {
   const rules = useRulesUi();
   const settings = useSettings();
@@ -34,97 +68,108 @@ export function Home() {
   const aiResumable = savedAi?.game.status === 'playing' ? savedAi : null;
   // Parties en ligne hébergées sur cet appareil, encore en cours (ou en attente d'adversaire).
   const [hosted] = useState(() => listHostRecords().filter((r) => r.game === null || r.game.status === 'playing'));
+  const hasResume = hosted.length > 0 || resumable !== null || aiResumable !== null;
 
   return (
-    <main className="page home">
-      <header className="home-header">
+    <main className="home">
+      <header className="home-hero">
+        <nav className="hero-links" aria-label="Raccourcis">
+          <button type="button" className="hud-btn hud-icon" onClick={() => rules.open()} aria-label="Règles" title="Règles">
+            <Icon name="help" />
+          </button>
+          <button type="button" className="hud-btn hud-icon" onClick={() => navigate('/historique')} aria-label="Historique" title="Historique">
+            <Icon name="history" />
+          </button>
+          <button type="button" className="hud-btn hud-icon" onClick={settings.open} aria-label="Réglages" title="Réglages">
+            <Icon name="settings" />
+          </button>
+        </nav>
+        <div className="hero-fan" aria-hidden="true">
+          <Card card={null} back={1} />
+          {FAN.map((c) => (
+            <Card key={c.id} card={c} />
+          ))}
+        </div>
         <h1 className="home-title">Crapette</h1>
         <p className="home-subtitle">Le jeu de cartes à deux, en face à face ou à distance.</p>
-        <div className="home-help">
-          <button type="button" className={`btn${tutorialDone ? '' : ' btn-primary'}`} onClick={() => navigate('/tutoriel')}>
-            {tutorialDone ? 'Revoir le tutoriel' : 'Apprendre à jouer (tutoriel)'}
-          </button>
-          <button type="button" className="btn" onClick={() => rules.open()}>
-            ? Règles
-          </button>
-          <button type="button" className="btn" onClick={settings.open} aria-label="Réglages">
-            ⚙️ Réglages
-          </button>
-          <button type="button" className="btn" onClick={() => navigate('/historique')}>
-            📊 Historique
-          </button>
-          <InstallButton />
-        </div>
+        <InstallButton />
       </header>
 
-      <section className="home-section" aria-labelledby="online-title">
-        <h2 id="online-title">À distance</h2>
-        {!online && (
-          <p className="notice" role="status">
-            Pas de connexion internet : le jeu en ligne est indisponible. La partie locale, l’ordinateur, le tutoriel et les règles fonctionnent hors ligne.
-          </p>
+      <div className="home-body">
+        {hasResume && (
+          <section className="home-resume" aria-labelledby="resume-title">
+            <h2 id="resume-title" className="home-kicker">
+              Parties en cours
+            </h2>
+            {hosted.map((r) => (
+              <ResumeRow
+                key={r.code}
+                title={`En ligne · partie ${r.code}`}
+                detail={r.guest ? `contre ${r.guest.name}${r.game ? ` · tour ${r.game.turn}` : ''}` : 'en attente d’un adversaire'}
+                onClick={() => navigate(`/partie/${r.code}`)}
+              />
+            ))}
+            {aiResumable && (
+              <ResumeRow
+                title="Contre l’ordinateur"
+                detail={`Niveau ${aiResumable.level} · tour ${aiResumable.game.turn}`}
+                onClick={() => navigate('/ia')}
+              />
+            )}
+            {resumable && (
+              <ResumeRow
+                title="Sur le même écran"
+                detail={`${resumable.players[0].name} contre ${resumable.players[1].name} · tour ${resumable.turn}`}
+                onClick={() => navigate('/local')}
+              />
+            )}
+          </section>
         )}
-        <div className="home-actions">
-          {hosted.map((r) => (
-            <button key={r.code} type="button" className="btn btn-large" onClick={() => navigate(`/partie/${r.code}`)}>
-              Reprendre la partie {r.code}
-              <small>{r.guest ? `contre ${r.guest.name}${r.game ? ` · tour ${r.game.turn}` : ''}` : 'en attente d’un adversaire'}</small>
-            </button>
-          ))}
-          <button type="button" className="btn btn-primary btn-large" onClick={() => navigate('/creer')} disabled={!online}>
-            Créer une partie en ligne
-            <small>Tu obtiens un code à partager</small>
-          </button>
-          <button type="button" className="btn btn-large" onClick={() => navigate('/rejoindre')} disabled={!online}>
-            Rejoindre une partie
-            <small>Avec le code reçu</small>
-          </button>
-        </div>
-      </section>
 
-      <section className="home-section" aria-labelledby="local-title">
-        <h2 id="local-title">Sur le même écran</h2>
-        <div className="home-actions">
-          {resumable && (
-            <button type="button" className="btn btn-large" onClick={() => navigate('/local')}>
-              Reprendre la partie locale
-              <small>
-                {resumable.players[0].name} contre {resumable.players[1].name} · tour {resumable.turn}
-              </small>
+        <section className="home-modes" aria-label="Modes de jeu">
+          <ModeTile icon="globe" title="Jouer en ligne" text="Tu crées une partie, tu partages un code ou un lien, chacun joue sur son appareil." accent>
+            {!online && <p className="notice">Pas de connexion internet : le jeu en ligne est indisponible pour le moment.</p>}
+            <button type="button" className="btn btn-primary" onClick={() => navigate('/creer')} disabled={!online}>
+              Créer une partie
             </button>
-          )}
-          <button
-            type="button"
-            className="btn btn-large"
-            onClick={() => {
-              clearLocalGame();
-              navigate('/local');
-            }}
-          >
-            Nouvelle partie locale
-            <small>Deux joueurs, un seul appareil</small>
-          </button>
-          {aiResumable && (
-            <button type="button" className="btn btn-large" onClick={() => navigate('/ia')}>
-              Reprendre contre l’ordinateur
-              <small>
-                Niveau {aiResumable.level} · tour {aiResumable.game.turn}
-              </small>
+            <button type="button" className="btn" onClick={() => navigate('/rejoindre')} disabled={!online}>
+              Rejoindre
             </button>
-          )}
-          <button
-            type="button"
-            className="btn btn-large"
-            onClick={() => {
-              clearAiGame();
-              navigate('/ia');
-            }}
-          >
-            Jouer contre l’ordinateur
-            <small>Facile, moyen ou difficile · sans connexion</small>
-          </button>
-        </div>
-      </section>
+          </ModeTile>
+          <ModeTile icon="cpu" title="Contre l’ordinateur" text="Trois niveaux, de facile à difficile. Fonctionne sans connexion.">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                clearAiGame();
+                navigate('/ia');
+              }}
+            >
+              Nouvelle partie
+            </button>
+          </ModeTile>
+          <ModeTile icon="users" title="Sur le même écran" text="Deux joueurs, un seul appareil : chacun joue à son tour.">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                clearLocalGame();
+                navigate('/local');
+              }}
+            >
+              Nouvelle partie
+            </button>
+          </ModeTile>
+          <ModeTile icon="book" title="Apprendre à jouer" text="Une donne guidée pas à pas, puis le rappel des règles à tout moment.">
+            <button type="button" className={`btn${tutorialDone ? '' : ' btn-primary'}`} onClick={() => navigate('/tutoriel')}>
+              {tutorialDone ? 'Revoir le tutoriel' : 'Commencer le tutoriel'}
+            </button>
+            <button type="button" className="btn" onClick={() => rules.open()}>
+              Règles
+            </button>
+          </ModeTile>
+        </section>
+      </div>
     </main>
   );
 }

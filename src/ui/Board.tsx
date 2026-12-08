@@ -16,6 +16,7 @@ import { useSettings } from '../app/settings';
 import { useGameFeedback } from '../feedback/useGameFeedback';
 import { useGameHistory } from '../app/useGameHistory';
 import { ReactionPicker } from './Reactions';
+import { Icon } from './Icon';
 import { ToastStack, useToasts } from './Toasts';
 
 const ROWS: readonly (readonly [Slot, Slot, Slot, Slot])[] = [
@@ -130,29 +131,40 @@ export function Board({ session, onExit, status, guide = null, hideEndOverlay = 
   return (
     <BoardContext.Provider value={context}>
       <div ref={root} className={`board${drag ? ' is-dragging' : ''}${aside ? ' has-aside' : ''}`} data-seq={view.seq} onPointerDown={interaction.onPointerDown}>
-        <div className="board-corner">
-          <button type="button" className="btn btn-ghost" onClick={onExit} title="Retour à l’accueil (la partie est sauvegardée)">
-            ← Accueil
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={() => rulesUi.open()} title="Rappel des règles (la partie continue)">
-            ? Règles
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={settingsUi.open} title="Réglages" aria-label="Réglages">
-            ⚙️
-          </button>
-          <span className="board-turn">Tour {view.turn}</span>
+        <header className="board-bar">
+          <div className="bar-side">
+            <button type="button" className="hud-btn hud-icon" onClick={onExit} aria-label="Accueil" title="Retour à l’accueil (la partie est sauvegardée)">
+              <Icon name="home" />
+            </button>
+            <span className="bar-title">Crapette</span>
+            <span className="bar-turn">Tour {view.turn}</span>
+          </div>
           {session.score && (
-            <span className="score-pill" title="Score de la soirée">
-              <span className="score-name">{view.players[bottom].name}</span> {session.score[bottom]} – {session.score[top]}{' '}
+            <div className="score-pill" title="Score de la soirée">
+              <span className="score-name">{view.players[bottom].name}</span>
+              <span className="score-digits">
+                <span className="score-me">{session.score[bottom]}</span>
+                <span className="score-sep">–</span>
+                <span className="score-opp">{session.score[top]}</span>
+              </span>
               <span className="score-name">{view.players[top].name}</span>
-            </span>
+            </div>
           )}
-          {status}
-        </div>
+          <div className="bar-side bar-end">
+            {status}
+            <button type="button" className="hud-btn hud-icon" onClick={() => rulesUi.open()} aria-label="Règles" title="Rappel des règles (la partie continue)">
+              <Icon name="help" />
+            </button>
+            <button type="button" className="hud-btn hud-icon" onClick={settingsUi.open} aria-label="Réglages" title="Réglages">
+              <Icon name="settings" />
+            </button>
+          </div>
+        </header>
 
         <PlayerZone session={session} player={top} position="top" onHint={showHint} />
 
         <div className="center" role="group" aria-label="Maison et fondations">
+          <div className="tray" aria-hidden="true" />
           {ROWS.map(([left, f1, f2, right]) => (
             <div className="center-row" key={left}>
               <HouseColumn index={left} cards={view.house[left] ?? []} align="end" />

@@ -5,6 +5,7 @@ import { purgeExpired } from './storage/persist';
 import { installAudioUnlock } from './feedback/sounds';
 import { setupPwa } from './app/pwa';
 import { blockZoom } from './app/noZoom';
+import './styles/fonts';
 import './styles/theme.css';
 import './styles/global.css';
 import './styles/board.css';

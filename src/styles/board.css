@@ -1,12 +1,17 @@
 /*
- * Plateau de jeu. La taille des cartes (--card-w) dépend de la hauteur ET de la largeur de l'écran :
- * 6 rangées de cartes (adversaire, 4 rangées de maison, joueur) doivent tenir dans la hauteur.
+ * Plateau de jeu. Disposition commune aux trois styles :
+ *   barre du haut (accueil, tour, score, connexion, règles, réglages)
+ *   zone de l'adversaire : plaque · piles étiquetées · boutons
+ *   maison (rails) de part et d'autre du bac des fondations
+ *   ma zone : plaque · piles étiquetées · boutons
+ * La taille des cartes (--card-w) dépend de la hauteur ET de la largeur de l'écran.
+ * Toutes les couleurs viennent de theme.css (variables du style choisi).
  */
 
 .board {
-  --card-w: clamp(28px, min(calc((100dvh - 1.5rem) / 9.7), 9.5vw), 116px);
+  --card-w: clamp(30px, min(calc((100dvh - 8.5rem) / 9.4), 8.6vw), 112px);
   --card-h: calc(var(--card-w) * 1.4);
-  --card-radius: calc(var(--card-w) * 0.08);
+  --card-radius: calc(var(--card-w) * var(--card-round, 0.1));
   --gap: calc(var(--card-w) * 0.14);
 
   /* Le plateau est fixé à l'écran : il ne défile pas et ne glisse pas sous le doigt. */
@@ -14,11 +19,13 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: calc(var(--gap) * 1.4);
-  padding: 0.5rem 0.75rem;
-  background: var(--felt-texture, none), radial-gradient(ellipse at 50% 45%, var(--felt-from), var(--felt-to));
+  gap: calc(var(--gap) * 1.2);
+  padding: 0 0.9rem 0.6rem;
+  background:
+    var(--felt-texture, none),
+    radial-gradient(ellipse 75% 70% at 50% 45%, var(--felt-from) 0%, var(--felt-mid) 58%, var(--felt-to) 100%);
   color: var(--felt-text);
+  font-family: var(--font-ui);
   user-select: none;
   -webkit-user-select: none;
   /* Aucun geste du navigateur sur le plateau (défilement, pincement, double-tap) : seuls nos glisser-déposer. */
@@ -29,42 +36,360 @@
   overscroll-behavior: none;
 }
 
-@media (orientation: portrait) {
-  .board {
-    --card-w: clamp(28px, min(calc((100dvh - 9rem) / 10), 12vw), 96px);
-  }
+/* Le contenu (zones + maison) est centré verticalement sous la barre. */
+.board > .zone-top {
+  margin-top: auto;
+}
+
+.board > .zone-bottom {
+  margin-bottom: auto;
 }
 
 .board.is-dragging {
   cursor: grabbing;
 }
 
-.board .btn {
-  padding: 0.35rem 0.7rem;
-  font-size: clamp(0.72rem, calc(var(--card-w) * 0.2), 0.95rem);
+/* ---------------------------------------------------------------- Barre du haut */
+
+.board-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.4rem;
+  margin: 0 -0.9rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--bar-bg, transparent);
+  border-bottom: 1px solid var(--bar-border, transparent);
 }
 
-.board-corner {
-  position: absolute;
-  top: 0.3rem;
-  left: 0.3rem;
+[data-style='salon'] .board-bar {
+  --bar-bg: rgb(6 16 11 / 50%);
+  --bar-border: rgb(226 194 122 / 25%);
+}
+
+.bar-side {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  z-index: 20;
+  gap: 0.6rem;
+  min-width: 0;
 }
 
-.board-corner .btn-ghost {
-  color: var(--felt-text);
+.bar-end {
+  grid-column: 3;
+  justify-content: flex-end;
 }
 
-.board-corner .btn-ghost:hover {
-  background: rgb(255 255 255 / 10%);
+.bar-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.board-turn {
-  font-size: 0.8rem;
+[data-style='salon'] .bar-title {
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.bar-turn {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
   color: var(--felt-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.score-pill > .score-name:last-child {
+  padding-right: 0.5rem;
+}
+
+.score-name {
+  max-width: 7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score-digits {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-style='atelier'] .score-digits {
+  background: rgb(31 35 40 / 7%);
+}
+
+.score-me {
+  color: var(--score-me);
+}
+
+.score-opp {
+  color: var(--score-opp);
+}
+
+.score-sep {
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- Boutons du plateau */
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--btn-border);
+  border-radius: 12px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font: 600 0.9rem/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast),
+    filter var(--dur-fast),
+    background var(--dur-fast);
+}
+
+[data-style='atelier'] .hud-btn {
+  border-radius: 15px;
+  box-shadow: 0 1px 2px rgb(31 35 40 / 8%), 0 4px 12px rgb(31 35 40 / 7%);
+}
+
+.hud-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.hud-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hud-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hud-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.hud-icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.hud-primary {
+  border-color: transparent;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.hud-danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------------- Zones des joueurs */
+
+.zone {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: 'plate piles actions';
+  align-items: center;
+  column-gap: calc(var(--gap) * 3);
+  padding: calc(var(--gap) * 0.7) calc(var(--gap) * 2);
+  border-radius: 22px;
+}
+
+/* Minuit : ma zone forme un dock translucide, comme une barre d'application. */
+[data-style='minuit'] .zone-bottom,
+:root:not([data-style]) .zone-bottom {
+  background: var(--dock-bg);
+  border: 1px solid var(--hud-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 -10px 40px rgb(0 0 0 / 25%);
+}
+
+[data-style='minuit'] .zone-bottom.is-active {
+  border-color: var(--hud-active-border);
+}
+
+.plate {
+  grid-area: plate;
+  justify-self: end;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(100%, 17rem);
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem 0.55rem 0.6rem;
+  border-radius: 18px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  transition:
+    box-shadow var(--dur-medium),
+    border-color var(--dur-medium),
+    opacity var(--dur-medium);
+}
+
+.zone:not(.is-active) .plate {
+  opacity: 0.9;
+}
+
+.zone.is-active .plate {
+  border-color: var(--hud-active-border);
+  box-shadow: var(--hud-active-glow);
+}
+
+[data-style='minuit'] .zone-bottom .plate {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--avatar-radius);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.avatar.deck-0 {
+  background: linear-gradient(140deg, var(--back-0-from), var(--back-0-to));
+}
+
+.avatar.deck-1 {
+  background: linear-gradient(140deg, var(--back-1-from), var(--back-1-to));
+}
+
+.zone.is-active .avatar {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.plate-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.plate-name {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.turn-chip {
+  align-self: flex-start;
+  padding: 0.14rem 0.6rem;
+  border-radius: 999px;
+  background: var(--turn-chip-bg);
+  color: var(--turn-chip-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plate-status {
+  color: var(--felt-muted);
+  font-size: 0.78rem;
+}
+
+.plate-hints {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  color: var(--felt-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.plate .reaction-picker {
+  margin-left: auto;
+}
+
+.zone-piles {
+  grid-area: piles;
+  display: flex;
+  gap: calc(var(--gap) * 1.4);
+}
+
+.pile-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.pile-label {
+  color: var(--label-text);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-style='atelier'] .pile-label {
+  font-size: 0.74rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.zone-actions {
+  grid-area: actions;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 19rem;
 }
 
 /* ---------------------------------------------------------------- Cartes */
@@ -84,43 +409,66 @@
 .card-bg {
   fill: var(--card-face);
   stroke: var(--card-edge);
-  stroke-width: 1;
+  stroke-width: 1.2;
 }
 
 .card-ink.suit-S {
   fill: var(--suit-S);
   color: var(--suit-S);
 }
+
 .card-ink.suit-H {
   fill: var(--suit-H);
   color: var(--suit-H);
 }
+
 .card-ink.suit-D {
   fill: var(--suit-D);
   color: var(--suit-D);
 }
+
 .card-ink.suit-C {
   fill: var(--suit-C);
   color: var(--suit-C);
 }
 
 .card-rank {
-  font-family: var(--font-sans);
+  font-family: var(--font-card);
   font-size: 31px;
-  font-weight: 800;
+  font-weight: var(--card-rank-weight);
   letter-spacing: -1px;
 }
 
-.card-monogram-shape {
+.card-figure-ring {
   fill: none;
   stroke: currentColor;
   stroke-width: 3;
 }
 
-.card-monogram-letter {
-  font-family: var(--font-sans);
-  font-size: 34px;
-  font-weight: 800;
+.card-figure-letter {
+  font-family: var(--font-card);
+  font-size: 31px;
+  font-weight: var(--card-rank-weight);
+}
+
+[data-style='salon'] .card:not([data-look]) .card-figure-letter,
+.card[data-look='salon'] .card-figure-letter {
+  font-size: 54px;
+  font-style: italic;
+}
+
+[data-style='atelier'] .card:not([data-look]) .card-figure-letter,
+.card[data-look='atelier'] .card-figure-letter {
+  font-size: 32px;
+}
+
+.card-figure-tile {
+  fill: var(--figure-tile-black);
+}
+
+.suit-H .card-figure-tile,
+.suit-D .card-figure-tile {
+  fill: var(--figure-tile-red);
 }
 
 .card-back-frame.back-0 {
@@ -131,6 +479,11 @@
 .card-back-frame.back-1 {
   stroke: var(--back-1-frame);
   stroke-width: 1.2;
+}
+
+.card-back-border {
+  stroke: var(--back-border);
+  stroke-width: 5;
 }
 
 /* ---------------------------------------------------------------- Piles */
@@ -147,7 +500,7 @@
 }
 
 .pile:focus-visible {
-  box-shadow: 0 0 0 3px var(--color-accent);
+  box-shadow: 0 0 0 3px var(--accent);
 }
 
 .pile-inner {
@@ -155,16 +508,19 @@
   height: 100%;
 }
 
+/* Compteur de cartes, accroché au coin de la pile */
 .pile-count {
   position: absolute;
-  right: -0.4em;
-  bottom: -0.4em;
+  right: -0.45em;
+  bottom: -0.45em;
   z-index: 50;
-  min-width: 1.7em;
-  padding: 0 0.35em;
+  min-width: 1.8em;
+  padding: 0 0.4em;
+  box-sizing: border-box;
+  border: 1px solid var(--badge-border);
   border-radius: 999px;
-  background: rgb(0 0 0 / 68%);
-  color: #fff;
+  background: var(--badge-bg);
+  color: var(--badge-text);
   font-size: max(10px, calc(var(--card-w) * 0.17));
   font-weight: 700;
   line-height: 1.7em;
@@ -172,31 +528,37 @@
   pointer-events: none;
 }
 
+[data-style='atelier'] .pile-count {
+  top: -0.45em;
+  bottom: auto;
+}
+
 /* Pile épaisse : deux tranches suggérées par des ombres décalées */
 .pile.is-stacked .card {
   box-shadow:
-    1.5px 1.5px 0 0 #dcd8cf,
-    3px 3px 0 0 #c3beb2,
+    2px 2px 0 -0.5px rgb(0 0 0 / 22%),
+    4px 4px 0 -0.5px rgb(0 0 0 / 14%),
     var(--card-shadow);
 }
 
 .empty-slot {
-  width: var(--card-w);
-  height: var(--card-h);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.1em;
+  width: var(--card-w);
+  height: var(--card-h);
+  box-sizing: border-box;
   border: 1.5px dashed var(--slot-border);
   border-radius: var(--card-radius);
   color: var(--slot-icon);
+  font-family: var(--font-display);
   font-weight: 700;
   transition: box-shadow var(--dur-fast);
 }
 
 .empty-slot-icon {
-  font-size: calc(var(--card-w) * 0.38);
+  font-size: calc(var(--card-w) * 0.36);
   line-height: 1;
 }
 
@@ -205,10 +567,34 @@
   font-weight: 600;
 }
 
-/* Colonnes de la maison : la pile occupe toute la largeur disponible */
+/* Colonnes de la maison : des rails qui partent du bac des fondations */
 .pile.house {
   width: 100%;
   min-width: var(--card-w);
+}
+
+.center-row > .pile.house:first-child {
+  background: linear-gradient(270deg, var(--lane-bg) 0%, transparent 85%);
+}
+
+.center-row > .pile.house:last-child {
+  background: linear-gradient(90deg, var(--lane-bg) 0%, transparent 85%);
+}
+
+[data-style='atelier'] .center-row > .pile.house {
+  background: var(--lane-bg);
+  border-radius: calc(var(--card-radius) * 1.4);
+}
+
+.center-row > .pile.house::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--lane-line);
+  pointer-events: none;
 }
 
 .house-track {
@@ -237,11 +623,13 @@
   box-shadow: var(--card-shadow-lifted);
 }
 
-/* Destinations légales : contour lumineux */
+/* Destinations légales : contour lumineux (couleur d'accent du style) */
 .pile.is-target:not(.house) .card,
 .pile.is-target .empty-slot,
 .pile.house.is-target .house-card:last-child .card {
-  box-shadow: var(--highlight-glow);
+  box-shadow:
+    0 0 0 2px var(--accent-strong),
+    0 0 16px 2px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 .pile.is-hover:not(.house) .card,
@@ -301,93 +689,10 @@
   transform: rotate(2.5deg);
 }
 
-/* ---------------------------------------------------------------- Zones des joueurs */
-
-.zone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: calc(var(--gap) * 1.5);
-}
-
-.zone-info {
-  width: clamp(7rem, calc(var(--card-w) * 2.4), 11rem);
-  display: flex;
-  flex-direction: column;
-  gap: 0.2em;
-}
-
-.zone-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4em;
-  font-weight: 700;
-  font-size: clamp(0.8rem, calc(var(--card-w) * 0.2), 1.05rem);
-  min-width: 0;
-}
-
-.zone-name-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.zone-counts {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.6em;
-  font-size: clamp(0.65rem, calc(var(--card-w) * 0.15), 0.82rem);
-  color: var(--felt-muted);
-}
-
-.turn-pill {
-  flex: none;
-  padding: 0.05em 0.55em;
-  border-radius: 999px;
-  background: var(--highlight);
-  color: #3a2a00;
-  font-size: 0.78em;
-}
-
-.zone-piles {
-  display: flex;
-  gap: var(--gap);
-  padding: calc(var(--gap) * 0.6);
-  border-radius: calc(var(--card-radius) * 1.8);
-  transition:
-    background var(--dur-medium),
-    box-shadow var(--dur-medium);
-}
-
-.zone.is-active .zone-piles {
-  background: rgb(255 255 255 / 7%);
-  box-shadow: inset 0 0 0 1.5px rgb(255 211 92 / 70%);
-}
-
-.zone-actions {
-  width: clamp(7rem, calc(var(--card-w) * 2.4), 11rem);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.btn-crapette {
-  background: var(--crapette-btn);
-  border-color: transparent;
-  color: #fff;
-  font-weight: 800;
-}
-
-.btn-crapette:hover:not(:disabled) {
-  background: var(--crapette-btn);
-  filter: brightness(1.1);
-}
-
 /* ---------------------------------------------------------------- Maison et fondations */
 
 .center {
+  position: relative;
   width: 100%;
   max-width: calc(var(--card-w) * 15);
   margin: 0 auto;
@@ -396,82 +701,144 @@
   gap: var(--gap);
 }
 
+/* Bac des fondations, derrière les deux colonnes centrales */
+.tray {
+  position: absolute;
+  top: calc(var(--gap) * -0.9);
+  bottom: calc(var(--gap) * -0.9);
+  left: 50%;
+  width: calc(var(--card-w) * 2 + var(--gap) * 3);
+  transform: translateX(-50%);
+  border: 1px solid var(--tray-border);
+  border-radius: calc(var(--card-w) * 0.24);
+  background: var(--tray-bg);
+  pointer-events: none;
+}
+
+[data-style='salon'] .tray {
+  box-shadow: inset 0 2px 12px rgb(0 0 0 / 35%);
+}
+
+[data-style='atelier'] .tray {
+  border-width: 2px;
+}
+
 .center-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--card-w) var(--card-w) minmax(0, 1fr);
   gap: var(--gap);
   height: var(--card-h);
 }
 
-/*
- * Écrans bas en paysage (téléphones) : les piles des joueurs passent à gauche, en 2 × 2
- * (adversaire en haut, soi en bas). Il ne reste que 4 rangées de cartes en hauteur au lieu de 6,
- * ce qui permet des cartes nettement plus grandes.
- */
-@media (orientation: landscape) and (max-height: 600px) {
-  .board {
-    --card-w: clamp(28px, min(calc((100dvh - 3.5rem) / 6.5), 7.5vw), 116px);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr 1fr;
-    grid-template-areas:
-      'corner center'
-      'top center'
-      'bottom center';
-    column-gap: calc(var(--gap) * 2.5);
-    row-gap: var(--gap);
-    align-content: center;
-    padding: 0.4rem 0.6rem;
-  }
+.pile.foundation .empty-slot {
+  border-color: var(--tray-border);
+  color: var(--slot-icon);
+}
 
-  .board-corner {
-    position: static;
-    grid-area: corner;
-  }
+.pile.foundation .empty-slot-icon {
+  font-size: calc(var(--card-w) * 0.34);
+}
 
-  .zone {
-    display: grid;
-    grid-template-columns: auto minmax(5.5rem, 8rem);
-    grid-template-areas:
-      'piles info'
-      'piles actions';
-    grid-template-rows: auto 1fr;
-    column-gap: var(--gap);
-    row-gap: 0.4rem;
-    justify-content: start;
-  }
+/* ---------------------------------------------------------------- Réactions */
 
-  .zone-top {
-    grid-area: top;
-    align-self: start;
-  }
+.reaction-picker {
+  position: relative;
+}
 
-  .zone-bottom {
-    grid-area: bottom;
-    align-self: end;
-  }
+.reaction-palette {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  z-index: 600;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0.3rem;
+  width: max-content;
+  max-width: min(20rem, 90vw);
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  animation: toast-in var(--dur-medium) ease-out;
+}
 
-  .zone-info {
-    grid-area: info;
-    width: auto;
-  }
+.reaction-choice {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
 
-  .zone-actions {
-    grid-area: actions;
-    width: auto;
-    align-content: flex-start;
-  }
+.reaction-choice.is-text {
+  grid-column: span 5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
 
-  .zone-piles {
-    grid-area: piles;
-    display: grid;
-    grid-template-columns: repeat(2, var(--card-w));
-  }
+.reaction-choice:hover {
+  background: var(--color-border);
+}
 
-  .center {
-    grid-area: center;
-    grid-row: 1 / -1;
-    align-self: center;
+/* Bulle près de la plaque du joueur qui réagit */
+.reaction-bubble {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0.6rem;
+  z-index: 550;
+  padding: 0.2rem 0.6rem;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff;
+  color: #1f2328;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%);
+  pointer-events: none;
+  animation: bubble 3s ease-out forwards;
+}
+
+[data-style='atelier'] .reaction-bubble {
+  background: #1f2328;
+  color: #ffffff;
+}
+
+.reaction-bubble.is-text {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.zone-top .reaction-bubble {
+  top: calc(100% + 0.35rem);
+  bottom: auto;
+  border-radius: 4px 14px 14px 14px;
+}
+
+@keyframes bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  18% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
@@ -480,7 +847,7 @@
 .toasts {
   position: fixed;
   left: 50%;
-  top: 0.5rem;
+  top: 3.9rem;
   transform: translateX(-50%);
   z-index: 500;
   width: min(92vw, 30rem);
@@ -497,21 +864,21 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0.6rem 0.55rem 0.9rem;
-  border-radius: 10px;
-  background: rgb(20 24 28 / 92%);
+  border-radius: 12px;
+  background: rgb(18 22 32 / 94%);
   color: #fff;
   font-size: 0.92rem;
   line-height: 1.35;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
   animation: toast-in var(--dur-medium) ease-out;
 }
 
 .toast-error {
-  background: rgb(125 31 36 / 95%);
+  background: rgb(125 31 36 / 96%);
 }
 
 .toast-alert {
-  background: rgb(168 72 27 / 95%);
+  background: rgb(168 72 27 / 96%);
 }
 
 .toast-close {
@@ -541,12 +908,15 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(0 0 0 / 45%);
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(3px);
   animation: toast-in var(--dur-medium) ease-out;
 }
 
 .overlay-card {
-  width: min(100%, 24rem);
+  width: min(100%, 25rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   padding: 1.5rem;
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -557,7 +927,8 @@
 
 .overlay-card h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.6rem;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
 }
 
 .overlay-actions {
@@ -570,4 +941,268 @@
 
 .overlay-actions .btn {
   min-width: 12rem;
+}
+
+/* ---------------------------------------------------------------- Coach du tutoriel */
+
+.board-aside {
+  position: fixed;
+  top: 4rem;
+  right: 0.6rem;
+  z-index: 800;
+  width: min(22rem, calc(100vw - 1.2rem));
+}
+
+/* ================================================================ Téléphone en paysage */
+/*
+ * Écrans bas : les zones des joueurs passent dans une colonne à gauche, piles en 2 × 2
+ * (adversaire en haut, soi en bas). Il ne reste que 4 rangées de cartes en hauteur.
+ */
+@media (orientation: landscape) and (max-height: 600px) {
+  /* Fenêtres plus larges que hautes : on gagne de la hauteur. */
+  .overlay-card {
+    width: min(100%, 36rem);
+    padding: 1rem 1.4rem;
+  }
+
+  .overlay-card h2 {
+    font-size: 1.3rem;
+  }
+
+  .overlay-actions {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+
+  .board {
+    --card-w: clamp(28px, min(calc((100dvh - 3.9rem) / 6.55), 7vw), 112px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas:
+      'bar bar'
+      'top center'
+      'bottom center';
+    column-gap: calc(var(--gap) * 2.5);
+    row-gap: var(--gap);
+    padding: 0 0.6rem 0.4rem;
+  }
+
+  .board.has-aside {
+    grid-template-columns: auto minmax(0, 1fr) minmax(10rem, 13rem);
+    grid-template-areas:
+      'bar bar bar'
+      'top center aside'
+      'bottom center aside';
+  }
+
+  .board-bar {
+    grid-area: bar;
+    min-height: 2.6rem;
+    margin: 0 -0.6rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  .board-bar .hud-btn {
+    height: 2.25rem;
+    min-width: 2.25rem;
+  }
+
+  .board-bar .hud-icon {
+    width: 2.25rem;
+  }
+
+  .bar-title {
+    display: none;
+  }
+
+  .board > .zone-top {
+    grid-area: top;
+    align-self: start;
+    margin: 0;
+  }
+
+  .board > .zone-bottom {
+    grid-area: bottom;
+    align-self: end;
+    margin: 0;
+  }
+
+  .zone {
+    grid-template-columns: auto minmax(5.5rem, 9.5rem);
+    grid-template-areas:
+      'piles plate'
+      'piles actions';
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: var(--gap);
+    row-gap: 0.4rem;
+    padding: calc(var(--gap) * 0.6);
+    border-radius: 16px;
+  }
+
+  .zone-piles {
+    display: grid;
+    grid-template-columns: repeat(2, var(--card-w));
+    gap: var(--gap);
+  }
+
+  .pile-label {
+    display: none;
+  }
+
+  .plate {
+    justify-self: stretch;
+    width: auto;
+    padding: 0.35rem 0.45rem;
+    gap: 0.45rem;
+    border-radius: 14px;
+  }
+
+  .avatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.9rem;
+  }
+
+  .plate-name {
+    font-size: 0.85rem;
+  }
+
+  .turn-chip,
+  .plate-status {
+    font-size: 0.68rem;
+  }
+
+  .zone-actions {
+    justify-self: stretch;
+    gap: 0.35rem;
+  }
+
+  .hud-btn {
+    height: 2.4rem;
+    min-width: 2.4rem;
+    padding: 0 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .hud-icon {
+    width: 2.4rem;
+  }
+
+  .hud-btn-label {
+    display: none;
+  }
+
+  .center {
+    grid-area: center;
+    align-self: center;
+  }
+
+  .board-aside {
+    position: static;
+    grid-area: aside;
+    align-self: center;
+    width: auto;
+  }
+
+  .toasts {
+    top: 3rem;
+  }
+}
+
+/* ================================================================ Portrait */
+
+@media (orientation: portrait) {
+  .board {
+    --card-w: clamp(28px, min(calc((100dvh - 17rem) / 9.2), 12.5vw), 96px);
+    padding: 0 0.5rem 0.5rem;
+  }
+
+  .board-bar {
+    margin: 0 -0.5rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .bar-title,
+  .score-name {
+    display: none;
+  }
+
+  .score-pill {
+    padding: 0.25rem;
+  }
+
+  /* Plaque et boutons sur une ligne, piles sur l'autre (côté plateau pour l'adversaire). */
+  .zone {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'plate actions'
+      'piles piles';
+    column-gap: 0.5rem;
+    row-gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .zone-top {
+    grid-template-areas:
+      'piles piles'
+      'plate actions';
+  }
+
+  /* Trois boutons ou plus : ils passent sur leur propre ligne pour ne pas écraser la plaque. */
+  .zone:has(.zone-actions > :nth-child(3)) {
+    grid-template-areas:
+      'plate plate'
+      'actions actions'
+      'piles piles';
+  }
+
+  .zone-top:has(.zone-actions > :nth-child(3)) {
+    grid-template-areas:
+      'piles piles'
+      'plate plate'
+      'actions actions';
+  }
+
+  .zone:has(.zone-actions > :nth-child(3)) .zone-actions {
+    justify-self: center;
+    justify-content: center;
+  }
+
+  .plate {
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .zone-piles {
+    justify-self: center;
+  }
+
+  .zone-actions {
+    justify-self: end;
+    justify-content: flex-end;
+    max-width: none;
+  }
+
+  .zone-actions:empty {
+    display: none;
+  }
+
+  .hud-btn-label {
+    display: none;
+  }
+
+  /* Le coach du tutoriel prend place sous le plateau, sans cacher les cartes du bas. */
+  .board.has-aside {
+    --card-w: clamp(24px, min(calc((100dvh - 28.5rem) / 9.2), 12.5vw), 96px);
+  }
+
+  .board-aside {
+    position: static;
+    flex: none;
+    width: auto;
+    margin-top: 0.5rem;
+  }
 }

@@ -17,6 +17,10 @@
     "rules:md": "vitest run src/rules-content.test.ts -u"
   },
   "dependencies": {
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
     "peerjs": "^1.5.5",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",

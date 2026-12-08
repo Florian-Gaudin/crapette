@@ -34,7 +34,7 @@ summary {
 
 body {
   overscroll-behavior: none;
-  font-family: var(--font-sans);
+  font-family: var(--font-ui);
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
@@ -44,6 +44,7 @@ body {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   line-height: 1.2;
 }
 
@@ -148,39 +149,222 @@ h3 {
   margin-top: 0;
 }
 
-/* Accueil */
-.home-header {
+/* ---------------------------------------------------------------- Accueil */
+
+.home {
+  min-height: 100dvh;
+  background: var(--color-bg);
+}
+
+/* Bandeau sur le tapis du style choisi */
+.home-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3.2rem 1rem 3.6rem;
+  overflow: hidden;
+  border-radius: 0 0 32px 32px;
+  background:
+    var(--felt-texture, none),
+    radial-gradient(ellipse 80% 90% at 50% 30%, var(--felt-from) 0%, var(--felt-mid) 60%, var(--felt-to) 100%);
+  color: var(--felt-text);
   text-align: center;
 }
 
+.hero-links {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.hero-fan {
+  --card-w: clamp(64px, 18vw, 92px);
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * var(--card-round, 0.1));
+  position: relative;
+  width: calc(var(--card-w) * 3.2);
+  height: calc(var(--card-h) * 1.08);
+  margin-bottom: 0.6rem;
+}
+
+.hero-fan .card {
+  position: absolute;
+  left: calc(50% - var(--card-w) / 2);
+  bottom: 0;
+  transform-origin: 50% 120%;
+  box-shadow: var(--card-shadow);
+}
+
+.hero-fan .card:nth-child(1) {
+  transform: rotate(-21deg);
+}
+
+.hero-fan .card:nth-child(2) {
+  transform: rotate(-7deg);
+}
+
+.hero-fan .card:nth-child(3) {
+  transform: rotate(7deg);
+}
+
+.hero-fan .card:nth-child(4) {
+  transform: rotate(21deg);
+}
+
 .home-title {
-  font-size: clamp(2.4rem, 8vw, 4rem);
-  margin: 0.5rem 0 0.25rem;
+  margin: 0.4rem 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+[data-style='salon'] .home-title {
+  font-weight: 600;
+  color: var(--accent-strong);
 }
 
 .home-subtitle {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--felt-muted);
+  font-size: 1.05rem;
 }
 
-.home-section {
-  width: min(100%, 34rem);
-  text-align: center;
+.install-btn {
+  margin-top: 1.2rem;
 }
 
-.home-section h2 {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+.home-hero .ios-install-help {
+  color: var(--felt-muted);
 }
 
-.home-actions {
+.home-body {
+  position: relative;
   display: flex;
   flex-direction: column;
+  gap: 1.25rem;
+  width: min(100%, 66rem);
+  box-sizing: border-box;
+  margin: -1.8rem auto 0;
+  padding: 0 1rem 3rem;
+}
+
+.home-resume {
+  padding: 0.5rem;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.home-kicker {
+  margin: 0.5rem 0.75rem 0.25rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-row {
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resume-row:hover {
+  background: var(--color-surface-2);
+}
+
+.resume-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.resume-text small {
+  color: var(--color-text-muted);
+}
+
+.resume-go {
+  flex: none;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.home-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: 1rem;
+}
+
+.mode-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.mode-tile.is-accent {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    var(--shadow-panel);
+}
+
+.mode-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+}
+
+.mode-tile h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.2rem;
+}
+
+.mode-tile p {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+
+.mode-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.mode-actions .btn {
+  white-space: nowrap;
+}
+
+.mode-actions .notice {
+  width: 100%;
+  margin: 0;
 }
 
 /* Formulaires */
@@ -188,6 +372,7 @@ fieldset {
   border: 0;
   margin: 0 0 1.25rem;
   padding: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -206,6 +391,8 @@ legend {
 }
 
 .field input {
+  width: 100%;
+  min-width: 0;
   font: inherit;
   font-size: 1rem;
   padding: 0.55rem 0.7rem;

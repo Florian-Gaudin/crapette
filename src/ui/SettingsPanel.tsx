@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parseCard } from '../engine';
-import { BACKS, FELTS, useSettings, type ThemeChoice } from '../app/settings';
+import { BACKS, FELTS, STYLES, useSettings, type ThemeChoice } from '../app/settings';
 import { notificationsSupported, requestNotificationPermission } from '../feedback/notify';
 import { playSound } from '../feedback/sounds';
 import { cleanName, MAX_NAME_LENGTH } from '../network/protocol';
@@ -83,7 +83,34 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </section>
 
         <section className="settings-section">
+          <h3>Style</h3>
+          <div className="styles" role="radiogroup" aria-label="Style visuel">
+            {STYLES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="radio"
+                aria-checked={settings.style === s.id}
+                className={`style-choice${settings.style === s.id ? ' is-active' : ''}`}
+                data-style={s.id}
+                onClick={() => update({ style: s.id })}
+              >
+                <span className="style-preview" aria-hidden="true">
+                  <Card card={parseCard('KH')} look={s.id} />
+                  <Card card={parseCard('AS')} look={s.id} />
+                </span>
+                <span className="style-text">
+                  <strong>{s.label}</strong>
+                  <small>{s.text}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="settings-section">
           <h3>Apparence</h3>
+          <h4>Pages et panneaux</h4>
           <div className="segmented" role="radiogroup" aria-label="Thème">
             {THEMES.map((t) => (
               <button key={t.id} type="button" role="radio" aria-checked={settings.theme === t.id} className={settings.theme === t.id ? 'is-active' : ''} onClick={() => update({ theme: t.id })}>
@@ -95,7 +122,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <h4>Tapis</h4>
           <div className="swatches" role="radiogroup" aria-label="Tapis">
             {FELTS.map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={settings.felt === f.id} className={`felt-swatch${settings.felt === f.id ? ' is-active' : ''}`} data-felt={f.id} onClick={() => update({ felt: f.id })}>
+              <button key={f.id} type="button" role="radio" aria-checked={settings.felt === f.id} className={`felt-swatch${settings.felt === f.id ? ' is-active' : ''}`} data-felt={f.id === 'auto' ? undefined : f.id} data-style={f.id === 'auto' ? settings.style : undefined} onClick={() => update({ felt: f.id })}>
                 <span>{f.label}</span>
               </button>
             ))}

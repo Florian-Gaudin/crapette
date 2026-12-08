@@ -38,7 +38,7 @@ export default defineConfig({
       },
       workbox: {
         // Tout le jeu est mis en cache : partie locale, IA, tutoriel et règles fonctionnent hors ligne.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
       },

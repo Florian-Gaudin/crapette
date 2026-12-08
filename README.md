@@ -19,7 +19,7 @@ La **Crapette** (aussi appelée *Russian Bank*), jeu de cartes à deux joueurs, 
 - **Aides** : annulation (bouton ou `Ctrl/Cmd+Z`), indice, lien « Pourquoi ? » sur chaque coup refusé, tutoriel, rappel des règles avec mini-démonstrations animées.
 - **Social** : réactions rapides (emojis et messages tout faits, pas de chat libre), revanche en un clic, score de la soirée.
 - **Historique des parties** : les 200 dernières parties terminées sur l'appareil, avec statistiques (victoires, défaites, série en cours, durée moyenne) et filtre par mode.
-- **Confort** : glisser-déposer et clic-clic (souris et tactile), animations légères, sons et vibrations, notification « C'est ton tour » quand l'onglet est en arrière-plan, thèmes clair/sombre/automatique, 5 tapis, 4 dos de carte, cartes 4 couleurs, animations réduites.
+- **Confort** : glisser-déposer et clic-clic (souris et tactile), animations légères, sons et vibrations, notification « C'est ton tour » quand l'onglet est en arrière-plan, trois styles visuels au choix (**Minuit**, sombre et épuré, par défaut ; **Salon**, feutre vert et laiton ; **Atelier**, clair et arrondi), pages claires/sombres/automatiques, 5 tapis et 5 dos de carte en option, cartes 4 couleurs, animations réduites.
 
 ## Lancer en local
 
@@ -92,7 +92,7 @@ Principes :
 
 - **Sons** : générés à la volée avec la Web Audio API (oscillateurs et bruit filtré). Aucun fichier audio, donc aucune licence tierce.
 - **Cartes, icônes et dos de carte** : dessinés en SVG pour ce projet ; aucune image protégée, aucun design de jeu existant reproduit.
-- **Polices** : polices système (aucun téléchargement).
+- **Polices** : Inter, Space Grotesk, Fraunces et Outfit, sous licence SIL Open Font License 1.1, embarquées via les paquets @fontsource (servies par le site lui-même, disponibles hors ligne).
 
 ## Limites connues
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { applyUpdate, dismissOfflineReady, dismissUpdate, isIos, isStandalone, promptInstall, usePwa } from '../app/pwa';
 
 /** Bannière discrète : nouvelle version disponible, ou jeu prêt hors ligne. */
@@ -37,16 +38,18 @@ export function InstallButton() {
   if (isStandalone()) return null;
   if (canInstall) {
     return (
-      <button type="button" className="btn" onClick={() => void promptInstall()}>
-        📲 Installer l’application
+      <button type="button" className="hud-btn install-btn" onClick={() => void promptInstall()}>
+        <Icon name="install" />
+        Installer l’application
       </button>
     );
   }
   if (!isIos()) return null;
   return (
     <div className="ios-install">
-      <button type="button" className="btn" onClick={() => setShowIos((s) => !s)} aria-expanded={showIos}>
-        📲 Installer sur iPhone / iPad
+      <button type="button" className="hud-btn install-btn" onClick={() => setShowIos((s) => !s)} aria-expanded={showIos}>
+        <Icon name="install" />
+        Installer sur iPhone / iPad
       </button>
       {showIos && (
         <p className="ios-install-help">

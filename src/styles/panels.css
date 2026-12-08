@@ -305,44 +305,7 @@
   }
 }
 
-/*
- * Emplacement du coach : encart en haut à droite (grand écran), bande en bas (portrait),
- * colonne à droite du plateau (téléphone en paysage) pour ne jamais masquer les cartes.
- */
-.board-aside {
-  position: fixed;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 800;
-  width: min(22rem, calc(100vw - 1rem));
-}
-
-@media (orientation: portrait) {
-  .board-aside {
-    top: auto;
-    right: 0.5rem;
-    bottom: 0.5rem;
-    left: 0.5rem;
-    width: auto;
-  }
-}
-
 @media (orientation: landscape) and (max-height: 600px) {
-  .board.has-aside {
-    grid-template-columns: auto minmax(0, 1fr) minmax(10rem, 13rem);
-    grid-template-areas:
-      'corner center aside'
-      'top center aside'
-      'bottom center aside';
-  }
-
-  .board-aside {
-    position: static;
-    grid-area: aside;
-    align-self: center;
-    width: auto;
-  }
-
   .board-aside .coach {
     padding: 0.5rem 0.6rem;
     font-size: 0.82rem;
@@ -427,13 +390,7 @@
   cursor: pointer;
 }
 
-.home-help {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
+
 
 .end-summary {
   width: 100%;
@@ -533,12 +490,16 @@
   border: 2px solid transparent;
   border-radius: 8px;
   background: var(--felt-texture, none), radial-gradient(ellipse at 50% 45%, var(--felt-from), var(--felt-to));
-  color: #fff;
+  color: var(--felt-text, #fff);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
   text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
   cursor: pointer;
+}
+
+.felt-swatch[data-style='atelier'] {
+  text-shadow: none;
 }
 
 .felt-swatch.is-active,
@@ -654,137 +615,6 @@
   flex: 1;
 }
 
-/* ---------------------------------------------------------------- Réactions et score */
-
-.zone-info {
-  position: relative;
-}
-
-.reaction-picker {
-  position: relative;
-}
-
-.board .reaction-picker .btn-ghost {
-  color: var(--felt-text);
-  background: rgb(255 255 255 / 8%);
-}
-
-.reaction-palette {
-  position: absolute;
-  bottom: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 600;
-  display: grid;
-  grid-template-columns: repeat(5, auto);
-  gap: 0.3rem;
-  width: max-content;
-  max-width: min(20rem, 90vw);
-  padding: 0.5rem;
-  border-radius: 12px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-panel);
-  animation: toast-in var(--dur-medium) ease-out;
-}
-
-.reaction-choice {
-  padding: 0.25rem 0.4rem;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 1.35rem;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.reaction-choice.is-text {
-  grid-column: span 5;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
-}
-
-.reaction-choice:hover {
-  background: var(--color-border);
-}
-
-/* Bulle près du nom du joueur qui réagit */
-.reaction-bubble {
-  position: absolute;
-  bottom: calc(100% + 0.3rem);
-  left: 0;
-  z-index: 550;
-  padding: 0.2rem 0.55rem;
-  border-radius: 14px 14px 14px 4px;
-  background: #fff;
-  color: #1f2328;
-  font-size: 1.7rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
-  pointer-events: none;
-  animation: bubble 3s ease-out forwards;
-}
-
-.reaction-bubble.is-text {
-  font-size: 0.95rem;
-  font-weight: 700;
-  padding: 0.35rem 0.7rem;
-}
-
-.zone-top .reaction-bubble {
-  bottom: auto;
-  top: calc(100% + 0.3rem);
-  border-radius: 4px 14px 14px 14px;
-}
-
-@keyframes bubble {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.6);
-  }
-  10% {
-    opacity: 1;
-    transform: translateY(0) scale(1.08);
-  }
-  18% {
-    transform: scale(1);
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-.score-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0.15em 0.65em;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 28%);
-  color: var(--felt-text);
-  font-size: 0.82rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.score-name {
-  max-width: 6.5em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
-}
-
-.board-corner {
-  flex-wrap: wrap;
-  max-width: calc(100vw - 1rem);
-}
 /* ---------------------------------------------------------------- Application installable */
 
 .pwa-banner {
@@ -942,4 +772,53 @@
 .btn-danger {
   border-color: var(--color-danger);
   color: var(--color-danger);
+}
+/* ---------------------------------------------------------------- Choix du style */
+
+.styles {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.style-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem;
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.style-choice.is-active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* L'aperçu reprend le tapis et les cartes du style (variables de [data-style] sur le bouton). */
+.style-preview {
+  --card-w: 38px;
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: calc(var(--card-w) * var(--card-round, 0.1));
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: radial-gradient(ellipse at 50% 40%, var(--felt-from), var(--felt-to));
+}
+
+.style-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.style-text small {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
 }
